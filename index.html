@@ -4,7 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frans 3DA — Examen Noël</title>
-<link rel="stylesheet" href="styles.css">
+<style>
+/* ============ Kleuren & thema ============ */
+:root{
+  --bg:#f5f7fb; --bg2:#ffffff; --bg3:#eef1f7; --line:#e3e8f0;
+  --tx:#1e293b; --tx2:#55627a; --tx3:#94a3b8;
+  --ok:#16a34a; --ok-s:#dcfce7; --bad:#e11d48; --bad-s:#ffe4e6;
+  --c1:#6366f1; --c2:#0ea5e9; /* kleur van het huidige hoofdstuk (wordt per hoofdstuk aangepast) */
+  --violet:#7c3aed; --violet-s:#ede9fe; --blue:#2563eb; --blue-s:#dbeafe; --green:#059669; --green-s:#d1fae5;
+  --orange:#ea580c; --orange-s:#ffedd5; --amber:#d97706; --amber-s:#fef3c7;
+  --r:18px; --sh:0 2px 6px rgba(30,41,59,.05),0 10px 30px rgba(30,41,59,.07);
+  --font:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Rounded",Roboto,Helvetica,Arial,sans-serif;
+}
+[data-theme=dark]{
+  --bg:#0f1220; --bg2:#181c2e; --bg3:#222842; --line:#2c3352;
+  --tx:#e8ebf5; --tx2:#a7b0c8; --tx3:#6b7593;
+  --ok:#4ade80; --ok-s:#123524; --bad:#fb7185; --bad-s:#3b1522;
+  --violet:#a78bfa; --violet-s:#2b2250; --blue:#60a5fa; --blue-s:#1a2a4d; --green:#34d399; --green-s:#123a2f;
+  --orange:#fb923c; --orange-s:#3b2414; --amber:#fbbf24; --amber-s:#3a2e10;
+  --sh:0 2px 6px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3);
+}
+/* hoofdstukkleuren (verloop) */
+.th-blue{--c1:#4f8cff;--c2:#7c5cff}
+.th-teal{--c1:#14b8a6;--c2:#22c55e}
+.th-amber{--c1:#f59e0b;--c2:#f97316}
+.th-violet{--c1:#8b5cf6;--c2:#ec4899}
+.th-green{--c1:#10b981;--c2:#06b6d4}
+.th-orange{--c1:#f97316;--c2:#ef4444}
+.th-slate{--c1:#6366f1;--c2:#0ea5e9}
+
+/* ============ Basis ============ */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--tx)}
+a{color:var(--c1)}
+h1{font-size:36px;line-height:1.1;letter-spacing:-.03em;margin:0;font-weight:850}
+h4{font-size:18px;margin:30px 0 12px;font-weight:800;display:flex;align-items:center;gap:10px}
+h4::before{content:"";width:6px;height:22px;border-radius:6px;background:linear-gradient(var(--c1),var(--c2))}
+.small{font-size:.88em;color:var(--tx2)}
+mark{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--c1) 35%,transparent) 55%);color:inherit;padding:0 2px}
+
+/* ============ Layout ============ */
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg2);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 16px;font-weight:800;font-size:17px}
+.brand small{display:block;font-weight:500;color:var(--tx3);font-size:12.5px}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(135deg,#2563eb 0 33%,#fff 33% 66%,#ef4444 66%);text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:var(--sh)}
+.nav-l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);padding:14px 10px 6px;font-weight:800}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--tx2);font-size:14px;font-weight:550;transition:all .2s}
+.nav a:hover{background:var(--bg3);color:var(--tx);transform:translateX(2px)}
+.nav a.on{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 16%,transparent),color-mix(in srgb,var(--c2) 12%,transparent));color:var(--tx);font-weight:700}
+.nav .num{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.nav .num.plain{background:var(--bg3);color:var(--tx2)}
+.nav .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{width:36px;height:6px;border-radius:6px;background:var(--bg3);overflow:hidden;flex:none}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .5s}
+.badge{font-size:11px;background:var(--bad);color:#fff;padding:1px 8px;border-radius:10px;font-weight:800}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 10px;border:0;background:none;border-radius:10px;font-size:14px;color:var(--tx2)}
+.toggle:hover{background:var(--bg3)}
+.sw{width:38px;height:22px;border-radius:22px;background:var(--line);position:relative;transition:background .2s}
+.sw::after{content:"🌞";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s;font-size:11px;display:grid;place-items:center}
+.sw.on{background:#6366f1}.sw.on::after{content:"🌙";transform:translateX(16px)}
+.main{min-width:0}
+.top{display:none}
+.content{max-width:920px;margin:0 auto;padding:30px 28px 100px}
+.view{animation:rise .4s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+/* ============ Hero (kleurrijke kop) ============ */
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:30px 32px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 14px 40px color-mix(in srgb,var(--c1) 35%,transparent);display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;margin-bottom:22px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero::before{width:260px;height:260px;right:-60px;top:-110px}
+.hero::after{width:160px;height:160px;left:-50px;bottom:-80px}
+.hero h1{color:#fff}
+.hero .kicker{font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.hero p{margin:8px 0 0;font-size:17px;opacity:.95}
+.hero svg{width:100%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.12))}
+.hero .pbar{margin-top:16px;height:10px;border-radius:10px;background:rgba(255,255,255,.3);overflow:hidden;max-width:360px}
+.hero .pbar i{display:block;height:100%;background:#fff;border-radius:10px;transition:width .6s}
+.hero .plabel{font-size:13px;margin-top:6px;opacity:.9}
+
+/* ============ Kaarten op startpagina ============ */
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}
+.chcard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;color:var(--tx);transition:transform .2s,box-shadow .2s}
+.chcard::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.chcard:hover{transform:translateY(-4px);box-shadow:0 16px 40px color-mix(in srgb,var(--c1) 25%,transparent)}
+.chcard .h{display:flex;gap:14px;align-items:center}
+.chcard .num{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));flex:none;box-shadow:0 6px 16px color-mix(in srgb,var(--c1) 35%,transparent)}
+.chcard b{font-size:16px;line-height:1.3;display:block}
+.chcard small{color:var(--tx2);font-size:13.5px}
+.bar{height:8px;border-radius:8px;background:var(--bg3);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:8px;transition:width .6s}
+
+/* ============ Tabs ============ */
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs a{flex:1;min-width:120px;text-align:center;padding:12px 14px;border-radius:14px;text-decoration:none;font-weight:750;color:var(--tx2);background:var(--bg2);border:1px solid var(--line);box-shadow:var(--sh);transition:all .2s}
+.tabs a:hover{color:var(--tx);transform:translateY(-2px)}
+.tabs a.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 22px color-mix(in srgb,var(--c1) 35%,transparent)}
+
+/* ============ Inhoudsblokken ============ */
+.sec{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--sh)}
+.kort{border-radius:18px;padding:18px 20px;margin-bottom:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 12%,var(--bg2)),color-mix(in srgb,var(--c2) 10%,var(--bg2)));border:1px solid color-mix(in srgb,var(--c1) 25%,transparent)}
+.kort .lbl{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--c1)}
+.kort ul{margin:8px 0 0;padding-left:20px}.kort li{margin:3px 0}
+.diagram{width:100%;height:auto;display:block}
+.dwrap{background:#fff;border-radius:18px;padding:14px;margin:16px 0;border:1px solid var(--line)}
+
+.tbl-wrap{overflow-x:auto;margin:12px 0;border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--c1) 4%,transparent)}
+th{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-weight:700;font-size:13.5px}
+table.conj td:first-child{color:var(--tx3);width:110px;font-weight:600}
+.compare td:first-child{border-left:5px solid transparent}
+.r-pr td:first-child{border-left-color:var(--violet)!important}.r-fp td:first-child{border-left-color:var(--blue)!important}
+.r-fs td:first-child{border-left-color:var(--green)!important}.r-c td:first-child{border-left-color:var(--orange)!important}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{font-size:14px;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--c1) 10%,var(--bg2));border:1px solid color-mix(in srgb,var(--c1) 25%,transparent)}
+.callout{border-radius:14px;padding:14px 16px;margin:14px 0;font-size:15px;background:color-mix(in srgb,#0ea5e9 10%,var(--bg2));border:1px solid color-mix(in srgb,#0ea5e9 30%,transparent)}
+.callout::before{content:"💡 "}
+.callout.warn{background:color-mix(in srgb,#f59e0b 12%,var(--bg2));border-color:color-mix(in srgb,#f59e0b 35%,transparent)}
+.callout.warn::before{content:"⚠️ "}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.rule{border-radius:18px;padding:16px 18px;border:2px solid color-mix(in srgb,var(--rc) 40%,transparent);background:color-mix(in srgb,var(--rc) 9%,var(--bg2))}
+.rule.c-blue{--rc:var(--blue)}.rule.c-amber{--rc:var(--amber)}.rule.c-violet{--rc:var(--violet)}.rule.c-green{--rc:var(--green)}.rule.c-orange{--rc:var(--orange)}
+.rule p{margin:6px 0}
+.rule-h{display:inline-block;font-weight:900;font-size:13px;letter-spacing:.06em;color:#fff;background:var(--rc);padding:3px 10px;border-radius:8px}
+.mono{font-size:14.5px;line-height:1.9}
+.formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-weight:750;font-size:14px}
+.formula span{padding:6px 12px;border-radius:10px;background:var(--bg2);border:2px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.f-a{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 40%,transparent)!important}
+.f-b{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 40%,transparent)!important}
+.f-d{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 40%,transparent)!important}
+.f-g{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent)!important}
+.f-o{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 40%,transparent)!important}
+.f-e{color:var(--tx3)}
+.stems{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin:12px 0}
+.stem{border-radius:14px;padding:10px 12px;background:linear-gradient(135deg,var(--green-s),color-mix(in srgb,#06b6d4 12%,var(--bg2)));border:1px solid color-mix(in srgb,var(--green) 25%,transparent);transition:transform .2s}
+.stem:hover{transform:translateY(-3px) rotate(-1deg)}
+.stem span{display:block;font-size:12px;color:var(--tx2)}.stem b{color:var(--green);font-size:18px}.stem small{display:block;color:var(--tx2)}
+.use-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.use-grid>div{background:var(--orange-s);border-radius:14px;padding:14px;font-size:14.5px;border:1px solid color-mix(in srgb,var(--orange) 25%,transparent)}
+.mailbox{background:var(--bg3);border-radius:14px;padding:14px 16px;margin:8px 0;font-size:14.5px;border-left:5px solid var(--c1)}
+.t-pr{background:var(--violet-s)!important;color:var(--violet)!important}
+.t-fp{background:var(--blue-s)!important;color:var(--blue)!important}
+.t-fs{background:var(--green-s)!important;color:var(--green)!important}
+.t-c{background:var(--orange-s)!important;color:var(--orange)!important}
+mark.t-pr,mark.t-fp,mark.t-fs,mark.t-c{padding:1px 6px;border-radius:6px;font-weight:650}
+.tag{font-size:11px;font-weight:900;padding:2px 8px;border-radius:6px}
+b.g{color:var(--green)}b.o{color:var(--orange)}
+.c-violet-t{color:#fff!important}.c-blue-t{color:#fff!important}
+th.bad::before{content:"✗ "}th.good::before{content:"✓ "}
+
+/* voorbeelden & fouten */
+.exs{display:grid;gap:10px}
+.exr{padding:14px 16px;border-radius:14px;background:var(--bg3);border-left:5px solid var(--c1)}
+.exr .nl{font-size:14px;color:var(--tx2);margin-top:4px}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.term{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c1) 7%,var(--bg2));border:1px solid color-mix(in srgb,var(--c1) 18%,transparent)}
+.term b{display:block;color:var(--c1)}.term span{font-size:14px;color:var(--tx2)}
+.mist{display:grid;gap:10px}
+.mi{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;font-size:14.5px;border:1px solid var(--line)}
+.mi>div{padding:12px 14px}
+.mi>div:first-child{background:var(--bad-s);color:var(--bad);font-weight:600}.mi>div:first-child::before{content:"✗ "}
+.mi>div:last-child{background:var(--ok-s)}.mi>div:last-child::before{content:"✓ ";color:var(--ok);font-weight:900}
+
+/* ============ Knoppen ============ */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg2);padding:10px 18px;border-radius:12px;font-size:14.5px;font-weight:700;text-decoration:none;color:var(--tx);transition:all .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.btn:active{transform:scale(.97)}
+.btn.pri{border:0;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 18px color-mix(in srgb,var(--c1) 35%,transparent)}
+.btn.ok{border:0;color:#fff;background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn.no{border:0;color:#fff;background:linear-gradient(135deg,#fb7185,#e11d48)}
+.btn.sm{padding:8px 14px;font-size:13.5px}
+
+/* ============ Oefeningen ============ */
+.score{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:700}
+.score .bar{flex:1}
+.exlist{display:grid;gap:12px}
+.it{border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg2);transition:all .25s}
+.it.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok-s) 60%,var(--bg2));animation:pop .35s}
+.it.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad-s) 50%,var(--bg2));animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.q{margin-bottom:12px;font-size:16px}
+.q .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;margin-right:8px;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:15px;transition:all .15s}
+.opt:hover:not(:disabled){border-color:var(--c1);background:color-mix(in srgb,var(--c1) 8%,var(--bg2))}
+.opt.right{border-color:var(--ok);background:var(--ok-s);color:var(--ok);font-weight:750}
+.opt.wrong{border-color:var(--bad);background:var(--bad-s);color:var(--bad);text-decoration:line-through}
+.fill{display:flex;gap:8px}
+.fill input{flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);outline:none;transition:all .15s}
+.fill input:focus{border-color:var(--c1);box-shadow:0 0 0 4px color-mix(in srgb,var(--c1) 18%,transparent)}
+textarea{width:100%;min-height:140px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);outline:none;resize:vertical}
+textarea:focus{border-color:var(--c1)}
+.fb{margin-top:12px;font-size:15px;padding:10px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--ok-s);color:var(--ok)}
+.fb.bad{background:var(--bad-s);color:var(--tx)}
+.fb b.r{color:var(--ok)}
+.fb .x{display:block;margin-top:4px;font-weight:500;color:var(--tx2)}
+.model div{background:var(--bg3);padding:12px 14px;border-radius:12px;margin-top:10px;white-space:pre-line;border-left:5px solid var(--ok)}
+details summary{list-style:none;cursor:pointer;display:inline-flex;margin-top:8px}
+details summary::-webkit-details-marker{display:none}
+.empty{text-align:center;padding:36px 20px;font-size:17px}
+.empty .big{font-size:52px;display:block;margin-bottom:6px}
+
+/* ============ Flashcards ============ */
+.fc{perspective:1200px;height:260px;max-width:580px;margin:6px auto 0;cursor:pointer}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;font-size:24px;font-weight:800;box-shadow:0 16px 40px color-mix(in srgb,var(--c1) 30%,transparent)}
+.fc-f{color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.fc-b{transform:rotateY(180deg);background:var(--bg2);color:var(--tx);border:3px solid var(--c1)}
+.fc small{position:absolute;top:16px;left:20px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.8;font-weight:800}
+.fc .hint{position:absolute;bottom:16px;font-size:13px;font-weight:500;opacity:.8}
+.fc-btns{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.fc-count{text-align:center;color:var(--tx2);font-size:14px;margin-top:12px}
+
+.pager{display:flex;justify-content:space-between;margin-top:22px}
+.scrim{display:none}
+.toast{display:none}
+
+/* ============ Responsive ============ */
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:285px;z-index:60;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--sh)}
+  body.nav-open .side{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(15,18,32,.4);z-index:55}
+  .top{display:flex;position:sticky;top:0;z-index:20;padding:10px 16px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
+  .menu-btn{border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:8px 14px;font-weight:700}
+}
+@media (max-width:640px){
+  .content{padding:14px 14px 80px}
+  h1{font-size:28px}
+  .hero{grid-template-columns:1fr;padding:22px;border-radius:22px}
+  .hero svg{max-width:170px;justify-self:end;margin-top:-10px}
+  .g2,.rule-grid,.use-grid,.mi,.terms{grid-template-columns:1fr}
+  .sec{padding:16px;border-radius:18px}
+  .tabs a{min-width:0;padding:10px 6px;font-size:14px}
+  .fc{height:220px}.fc-f,.fc-b{font-size:20px}
+}
+
+/* ============ Youssef-berichten ============ */
+.yous{margin:16px 6px 6px;padding:12px 14px;border-radius:14px;font-size:13.5px;font-weight:700;line-height:1.4;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.yous small{font-weight:600;opacity:.9}
+.yous-line{display:block;margin-top:8px;font-size:14px;color:var(--tx2)}
+
+</style>
 <script>
   try{var s=JSON.parse(localStorage.getItem("frans3da-simpel")||"{}");document.documentElement.dataset.theme=s.dark?"dark":"light";}catch(e){}
 </script>
@@ -26,9 +278,1235 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="data1.js"></script>
-<script src="data2.js"></script>
-<script src="graphics.js"></script>
-<script src="app.js"></script>
+<script>/* ===== data1.js ===== */
+/* Inhoud – Frans 3DA examen Noël (Module 1 + vocabulaire en classe)
+   Bronnen: Aperçu Noël 3DA, Oefenbundel + Verbetersleutel, Audace 3DA module 1 (p. 4-29) */
+window.CH = [];
+
+/* ============ HOOFDSTUK 1 ============ */
+CH.push({
+  id: "ecole",
+  nr: 1,
+  title: "Personnes & endroits à l'école",
+  nl: "Personen en plaatsen op school",
+  color: "blue",
+  goals: [
+    "De <b>plaatsen</b> op school foutloos (met lidwoord en accenten) kunnen schrijven.",
+    "De <b>personen</b> op school kennen én kunnen uitleggen wat ze doen.",
+    "Uit een beschrijving kunnen afleiden <b>wie</b> spreekt of <b>waar</b> je bent.",
+    "Synoniemen herkennen (bv. la salle à manger → <i>la cantine</i>).",
+    "De woorden gebruiken in een schrijfopdracht, bv. <b>een rondleiding geven op school</b> aan een nieuwe leerling."
+  ],
+  summary: `
+  <p>Op het examen moet je de woordenschat <mark>foutloos kunnen schrijven</mark> en <mark>toepassen in een schrijfopdracht</mark>. Leer elk woord altijd <b>met zijn lidwoord</b> (le, la, l', les) zodat je het geslacht kent.</p>
+  <h4>Les endroits — de plaatsen</h4>
+  <div class="tbl-wrap"><table>
+   <thead><tr><th>Français</th><th>Nederlands</th><th>Tip</th></tr></thead>
+   <tbody>
+    <tr><td><b>la cour (de récréation)</b></td><td>de speelplaats</td><td>récréation = speeltijd/pauze</td></tr>
+    <tr><td><b>la cantine</b> / le réfectoire / la cafétéria</td><td>de refter</td><td>synoniem van « la salle à manger »</td></tr>
+    <tr><td><b>le secrétariat</b></td><td>het secretariaat</td><td>afwezig, te laat → hier een briefje halen</td></tr>
+    <tr><td><b>le stationnement vélo</b> / l'abri à vélos (m.) / le parking à vélos</td><td>de fietsenstalling</td><td>« garer son vélo » = je fiets stallen</td></tr>
+    <tr><td><b>l'infirmerie</b> (f.)</td><td>de ziekenboeg</td><td>daar werkt l'infirmier / l'infirmière</td></tr>
+    <tr><td><b>la bibliothèque</b></td><td>de bibliotheek</td><td>accent grave: -thè-</td></tr>
+    <tr><td><b>la salle d'étude</b></td><td>de studiezaal</td><td>prof afwezig → naar de studie</td></tr>
+    <tr><td><b>le terrain de foot(ball)</b> / le terrain de sport</td><td>het voetbalveld / sportterrein</td><td></td></tr>
+    <tr><td><b>la salle de sport</b></td><td>de sporthal / turnzaal</td><td></td></tr>
+    <tr><td><b>l'étage</b> (m.)</td><td>de verdieping</td><td>au deuxième étage ≠ le rez-de-chaussée (gelijkvloers)</td></tr>
+    <tr><td><b>l'internat</b> (m.)</td><td>het internaat</td><td>leerlingen die op school slapen</td></tr>
+    <tr><td><b>la classe</b> / la salle de classe / le local</td><td>het klaslokaal</td><td>« un local spécifique » = une salle de classe</td></tr>
+    <tr><td><b>le casier</b></td><td>het kluisje (locker)</td><td>mettre son manteau dans son casier</td></tr>
+    <tr><td><b>le bureau</b> (du directeur)</td><td>het bureau</td><td>ook: de lessenaar</td></tr>
+   </tbody></table></div>
+  <p class="small">Uit het boek (video-oefening p. 7) ook: <i>la salle de technologie, la salle d'informatique, le laboratoire de sciences</i>.</p>
+
+  <h4>Les personnes — de personen</h4>
+  <div class="tbl-wrap"><table>
+   <thead><tr><th>Français</th><th>Nederlands</th><th>Wat doet die persoon?</th></tr></thead>
+   <tbody>
+    <tr><td><b>le directeur / la directrice</b></td><td>de directeur</td><td>leidt de school, vergaderingen, officiële documenten tekenen, ouders bellen</td></tr>
+    <tr><td><b>l'éducateur / l'éducatrice</b></td><td>de opvoeder / opvoedster</td><td>houdt toezicht (cour), controleert het reglement; te laat? → bij hem/haar</td></tr>
+    <tr><td><b>le surveillant / la surveillante</b></td><td>de toezichter</td><td>surveille les élèves</td></tr>
+    <tr><td><b>la femme de ménage</b> / l'homme de ménage</td><td>de poetsvrouw / poetsman</td><td>nettoie les classes, lave le tableau, vide les poubelles</td></tr>
+    <tr><td><b>l'homme à tout faire</b> / la femme à tout faire</td><td>de klusjesman</td><td>répare (robinets, portes, lampes, casiers, chauffage)</td></tr>
+    <tr><td><b>le / la responsable TIC</b> (informatique)</td><td>de ICT-verantwoordelijke</td><td>laptop kapot, wifi in panne</td></tr>
+    <tr><td><b>l'homme / la femme de confiance</b></td><td>de leerlingenbegeleider (vertrouwenspersoon)</td><td>aide les élèves qui ont besoin de soutien (persoonlijk probleem, slechte punten, paniek)</td></tr>
+    <tr><td><b>le professeur / la professeure</b> (le/la prof)</td><td>de leraar / lerares</td><td>enseigne (onderwijzen)</td></tr>
+    <tr><td><b>le / la titulaire</b></td><td>de klastitularis</td><td>enseignant responsable d'une classe; deelt het rapport (le bulletin) uit</td></tr>
+    <tr><td><b>l'élève</b> (m./f.)</td><td>de leerling(e)</td><td>un élève / une élève — op school NIET « étudiant »</td></tr>
+    <tr><td><b>l'infirmier / l'infirmière</b></td><td>de verpleger / verpleegster</td><td>soigne les élèves à l'infirmerie</td></tr>
+   </tbody></table></div>
+
+  <h4>Belangrijke werkwoorden</h4>
+  <div class="chips">
+   <span class="chip"><b>surveiller</b> = toezicht houden</span>
+   <span class="chip"><b>enseigner</b> = lesgeven</span>
+   <span class="chip"><b>soigner</b> = verzorgen</span>
+   <span class="chip"><b>nettoyer</b> = poetsen</span>
+   <span class="chip"><b>réparer</b> = herstellen</span>
+   <span class="chip"><b>garer</b> (son vélo) = stallen</span>
+   <span class="chip"><b>se blesser</b> = zich kwetsen</span>
+  </div>
+  `,
+  terms: [
+    ["la cour de récréation", "de speelplaats — waar je pauze hebt"],
+    ["la cantine", "de refter (synoniem: le réfectoire, la cafétéria, « la salle à manger »)"],
+    ["l'infirmerie (f.)", "de ziekenboeg (« l'hôpital de l'école »)"],
+    ["le stationnement vélo", "de fietsenstalling (ook: l'abri à vélos, le parking à vélos)"],
+    ["la salle d'étude", "de studiezaal"],
+    ["l'étage (m.)", "de verdieping — le rez-de-chaussée = gelijkvloers"],
+    ["le casier", "het kluisje / de locker"],
+    ["l'internat (m.)", "het internaat"],
+    ["l'éducateur / l'éducatrice", "opvoeder: houdt toezicht en controleert het reglement"],
+    ["l'homme à tout faire", "klusjesman: herstelt alles"],
+    ["la femme de ménage", "poetsvrouw: maakt de klassen schoon"],
+    ["le / la responsable TIC", "ICT-verantwoordelijke (TIC = technologies de l'information et de la communication)"],
+    ["l'homme / la femme de confiance", "leerlingenbegeleider: helpt leerlingen die steun nodig hebben"],
+    ["le / la titulaire", "klastitularis: leerkracht verantwoordelijk voor een klas"],
+    ["l'élève", "leerling (niet « étudiant » in het secundair)"],
+    ["surveiller", "toezicht houden (werkwoord!)"]
+  ],
+  schemas: `<p>Klik op een plaats in het schoolplan. Zet <b>Quiz</b> aan om jezelf te testen: je krijgt een Nederlands woord en moet de juiste plaats aanklikken.</p>
+   <div data-widget="schoolmap"></div>
+   <h4>Wie werkt waar?</h4>
+   <div class="tbl-wrap"><table><thead><tr><th>Persoon</th><th>Plaats</th><th>Werkwoord</th></tr></thead><tbody>
+   <tr><td>l'infirmière</td><td>l'infirmerie</td><td>soigner</td></tr>
+   <tr><td>l'éducateur</td><td>la cour, la salle d'étude, l'internat</td><td>surveiller</td></tr>
+   <tr><td>le directeur</td><td>le bureau du directeur</td><td>diriger, signer, téléphoner</td></tr>
+   <tr><td>la secrétaire</td><td>le secrétariat</td><td>billet de retard</td></tr>
+   <tr><td>la femme de ménage</td><td>les classes, les toilettes</td><td>nettoyer</td></tr>
+   <tr><td>l'homme à tout faire</td><td>partout (bâtiments)</td><td>réparer</td></tr>
+   <tr><td>le professeur</td><td>la classe</td><td>enseigner</td></tr>
+   </tbody></table></div>`,
+  examples: [
+    ["Pendant la récréation, l'éducateur <mark>surveille</mark> les élèves dans la cour de récréation.", "Tijdens de speeltijd houdt de opvoeder toezicht op de leerlingen op de speelplaats."],
+    ["Le matin, je mets mon manteau et mes livres lourds dans mon <mark>casier</mark> au deuxième étage.", "’s Morgens leg ik mijn jas en zware boeken in mijn kluisje op de tweede verdieping."],
+    ["Notre classe de français ne se trouve pas au rez-de-chaussée, mais au troisième <mark>étage</mark>.", "Onze klas Frans is niet op het gelijkvloers maar op de derde verdieping."],
+    ["J'ai très mal à la tête, alors je vais à l'<mark>infirmerie</mark> pour me reposer.", "Ik heb hoofdpijn, dus ik ga naar de ziekenboeg om te rusten."],
+    ["Quand une lampe est cassée, l'<mark>homme à tout faire</mark> vient tout réparer.", "Als een lamp kapot is, komt de klusjesman alles herstellen."],
+    ["Si un élève est en retard, il doit parler avec l'<mark>éducateur</mark>.", "Als een leerling te laat is, moet hij met de opvoeder praten."]
+  ],
+  mistakes: [
+    ["« les étudiants » voor leerlingen van het secundair", "Gebruik <b>les élèves</b>. (Oefening 1.4: « 85 étudiants » → « 85 élèves ».)"],
+    ["« le infirmerie », « la étage »", "Voor een klinker: <b>l'</b>infirmerie, <b>l'</b>étage, <b>l'</b>éducateur, <b>l'</b>élève, <b>l'</b>internat."],
+    ["Geslacht vergeten", "<b>l'étage</b> en <b>l'internat</b> zijn mannelijk (le deuxième étage), <b>l'infirmerie</b> is vrouwelijk."],
+    ["Accenten vergeten", "bibli<b>o</b>th<b>è</b>que, secr<b>é</b>tariat, r<b>é</b>cr<b>é</b>ation, <b>é</b>ducateur, <b>é</b>l<b>è</b>ve, <b>é</b>tude, <b>é</b>tage."],
+    ["« au deuxième l'étage »", "Na een rangtelwoord géén extra lidwoord: <b>au deuxième étage</b>."],
+    ["Te korte zin: « J'aime la cantine. »", "Toon de betekenis: <b>« À midi, je mange mes tartines avec mes amis à la cantine. »</b>"]
+  ],
+  flash: [
+    ["de speelplaats", "la cour (de récréation)"], ["de refter", "la cantine"], ["het secretariaat", "le secrétariat"],
+    ["de fietsenstalling", "le stationnement vélo / l'abri à vélos"], ["de ziekenboeg", "l'infirmerie (f.)"],
+    ["de bibliotheek", "la bibliothèque"], ["de studiezaal", "la salle d'étude"], ["het voetbalveld", "le terrain de foot(ball)"],
+    ["de verdieping", "l'étage (m.)"], ["het gelijkvloers", "le rez-de-chaussée"], ["het internaat", "l'internat (m.)"],
+    ["de directeur / directrice", "le directeur / la directrice"], ["de opvoeder / opvoedster", "l'éducateur / l'éducatrice"],
+    ["de poetsvrouw", "la femme de ménage"], ["de klusjesman", "l'homme à tout faire"], ["de ICT-verantwoordelijke", "le / la responsable TIC (informatique)"],
+    ["de leerlingenbegeleider", "l'homme / la femme de confiance"], ["de leraar / lerares", "le professeur / la professeure"],
+    ["de leerling(e)", "l'élève (un / une élève)"], ["het kluisje (locker)", "le casier"], ["toezicht houden", "surveiller"],
+    ["de klastitularis", "le / la titulaire"], ["de toezichter", "le surveillant / la surveillante"], ["de sporthal", "la salle de sport"],
+    ["het rapport", "le bulletin"], ["de verpleegster", "l'infirmière"], ["lesgeven", "enseigner"], ["verzorgen", "soigner"]
+  ],
+  ex: [
+    { g: "Vertaal met lidwoord (oef. 1.1)" },
+    { t: "fill", q: "de speelplaats", a: ["la cour de récréation", "la cour"] },
+    { t: "fill", q: "de refter", a: ["la cantine", "le réfectoire", "la cafétéria"] },
+    { t: "fill", q: "het secretariaat", a: ["le secrétariat"] },
+    { t: "fill", q: "de fietsenstalling", a: ["le stationnement vélo", "le stationnement de vélo", "l'abri à vélos", "le parking à vélos", "le stationnement vélos"] },
+    { t: "fill", q: "de ziekenboeg", a: ["l'infirmerie"] },
+    { t: "fill", q: "de bibliotheek", a: ["la bibliothèque"] },
+    { t: "fill", q: "de studiezaal", a: ["la salle d'étude"] },
+    { t: "fill", q: "het voetbalveld", a: ["le terrain de foot", "le terrain de football"] },
+    { t: "fill", q: "de verdieping", a: ["l'étage", "un étage"] },
+    { t: "fill", q: "het internaat", a: ["l'internat", "un internat"] },
+    { t: "fill", q: "de directrice", a: ["la directrice"] },
+    { t: "fill", q: "de opvoeder", a: ["l'éducateur"] },
+    { t: "fill", q: "de poetsvrouw", a: ["la femme de ménage"] },
+    { t: "fill", q: "de klusjesman", a: ["l'homme à tout faire"] },
+    { t: "fill", q: "de ICT-verantwoordelijke", a: ["le responsable TIC", "la responsable TIC", "le responsable informatique", "la responsable informatique"] },
+    { t: "fill", q: "de leerlingenbegeleider (vrouw)", a: ["la femme de confiance"] },
+    { t: "fill", q: "de lerares", a: ["la professeure", "la professeur", "la prof"] },
+    { t: "fill", q: "de leerling", a: ["l'élève", "un élève", "une élève"] },
+    { t: "fill", q: "het kluisje (locker)", a: ["le casier"] },
+    { t: "fill", q: "toezicht houden (verbe)", a: ["surveiller"], x: "Het is een werkwoord: geen lidwoord." },
+    { g: "Qui parle ? (oef. 1.2)" },
+    { t: "mc", q: "« Chaque matin, des élèves m'attendent devant mon bureau parce que leur ordinateur portable ne marche pas ou parce que le réseau Wifi est en panne. »", o: ["le responsable TIC", "l'homme à tout faire", "le directeur", "l'éducateur"], a: 0, x: "Computer + wifi → C'est le responsable TIC." },
+    { t: "mc", q: "« Aujourd'hui, je dois réparer deux robinets dans les toilettes des garçons et ouvrir un casier bloqué au deuxième étage. »", o: ["la femme de ménage", "l'homme à tout faire", "l'infirmière", "le titulaire"], a: 1, x: "Réparer → C'est l'homme à tout faire." },
+    { t: "mc", q: "« Hier après-midi, j'ai téléphoné à une maman parce que son fils avait eu une très mauvaise note en français et qu'il était en panique. »", o: ["la directrice", "l'homme ou la femme de confiance", "la femme de ménage", "le responsable TIC"], a: 1, x: "Steun bij een probleem/paniek → l'homme ou la femme de confiance." },
+    { t: "mc", q: "« À 16h00, je nettoie toutes les classes du bloc B, je lave le tableau et je vide les poubelles. »", o: ["l'éducatrice", "la femme de ménage", "l'homme à tout faire", "la professeure"], a: 1, x: "Nettoyer → la femme de ménage." },
+    { t: "mc", q: "« Pendant la récréation, je fais mon tour dans la cour pour surveiller les élèves et je contrôle si tout le monde respecte le règlement. »", o: ["le directeur", "l'éducateur", "l'infirmier", "le responsable TIC"], a: 1, x: "Surveiller + règlement → l'éducateur (ou l'éducatrice)." },
+    { t: "mc", q: "« Ce matin, j'ai eu trois réunions importantes et cet après-midi je vais signer des documents officiels et téléphoner aux parents. »", o: ["le directeur", "le titulaire", "l'éducateur", "l'homme de confiance"], a: 0, x: "Réunions + documents officiels → le directeur (ou la directrice)." },
+    { t: "mc", q: "« Quand un élève se blesse pendant le cours d'éducation physique ou quand il a mal à la tête, il vient me voir et je le soigne. »", o: ["l'infirmière", "la femme de confiance", "l'éducatrice", "la directrice"], a: 0, x: "Soigner → l'infirmier / l'infirmière." },
+    { t: "mc", q: "« Le soir, après l'étude, je m'occupe des élèves qui dorment à l'école. Je suis parfois sévère mais juste ! »", o: ["le surveillant de la cantine", "l'éducateur de l'internat", "le titulaire", "l'homme à tout faire"], a: 1, x: "Élèves qui dorment à l'école = internat → l'éducateur de l'internat." },
+    { g: "On se trouve où ? (oef. 1.3)" },
+    { t: "fill", q: "Lucas est tombé pendant le cours de gym et il saigne du nez. Allons vite à ___ !", a: ["l'infirmerie"] },
+    { t: "fill", q: "Tu cherches un roman policier ou une bande dessinée ? Va voir dans ___, il y a des milliers de livres.", a: ["la bibliothèque"] },
+    { t: "fill", q: "Notre prof de maths est malade. Nous devons passer une heure dans ___ pour faire nos devoirs.", a: ["la salle d'étude"] },
+    { t: "fill", q: "À 12h15, tous les élèves mangent leurs tartines ou un repas chaud dans ___.", a: ["la cantine", "le réfectoire", "la cafétéria"] },
+    { t: "fill", q: "J'arrive à 8h10 et je gare mon vélo électrique dans ___.", a: ["l'abri à vélos", "le stationnement vélo", "le parking à vélos", "le stationnement de vélo"] },
+    { t: "fill", q: "Tu es arrivé en retard ? Va d'abord chercher un billet orange à/au ___.", a: ["secrétariat", "le secrétariat"], x: "au secrétariat (à + le = au)." },
+    { t: "fill", q: "Pendant la pause de dix heures, les élèves discutent et mangent un biscuit dans ___.", a: ["la cour", "la cour de récréation"] },
+    { t: "fill", q: "Mon casier ne se trouve pas au rez-de-chaussée, il se trouve au deuxième ___.", a: ["étage"], x: "Na « au deuxième » geen lidwoord: au deuxième étage." },
+    { t: "fill", q: "À midi, les garçons organisent un tournoi de football sur ___.", a: ["le terrain de foot", "le terrain de football"] },
+    { t: "fill", q: "Les élèves qui habitent très loin dorment à l'école, à ___.", a: ["l'internat"] },
+    { g: "Synoniemen (oef. 1.4)" },
+    { t: "mc", q: "« Nous mangeons nos tartines dans <u>la salle à manger</u>. » Synoniem?", o: ["la cantine", "la cour", "la salle d'étude", "le secrétariat"], a: 0 },
+    { t: "mc", q: "« Je dois aller à <u>l'hôpital de l'école</u>. » Synoniem?", o: ["l'internat", "l'infirmerie", "la bibliothèque", "l'étage"], a: 1 },
+    { t: "mc", q: "« Où se trouve <u>la place pour garer mon vélo</u> ? »", o: ["le terrain de foot", "le stationnement vélo", "la cour", "le casier"], a: 1 },
+    { t: "mc", q: "« Tout le monde sort dans <u>la place pour la pause</u>. »", o: ["la salle de sport", "la cour de récréation", "la cantine", "le couloir"], a: 1 },
+    { t: "mc", q: "« Au collège, il y a 85 <u>étudiants</u> en troisième année. »", o: ["professeurs", "élèves", "titulaires", "éducateurs"], a: 1, x: "In het secundair: les élèves." },
+    { g: "Coche la réponse correcte (boek p. 9 & p. 10)" },
+    { t: "mc", q: "Le bureau de la directrice de notre école se trouve au deuxième … .", o: ["classe", "étage", "poubelle"], a: 1 },
+    { t: "mc", q: "La … est très sévère : elle ne sourit jamais et elle n'est jamais polie.", o: ["directeur", "cantine", "directrice"], a: 2, x: "« La » → vrouwelijk: la directrice." },
+    { t: "mc", q: "Silvia nettoie les classes. Elle est la … de notre école.", o: ["femme de ménage", "titulaire", "femme de confiance"], a: 0 },
+    { t: "mc", q: "Je viens en V.T.T. à l'école. Je peux le garer dans le … sécurisé.", o: ["stationnement vélo", "terrain de foot", "classe"], a: 0 },
+    { t: "fill", q: "Monsieur Leroy est le … de ma classe. Il distribue toujours le bulletin.", a: ["titulaire"] },
+    { t: "fill", q: "Mon copain et moi, nous partageons un … pour ranger nos livres et nos classeurs.", a: ["casier"] },
+    { t: "fill", q: "Emma est tombée pendant le cours de sport. Elle va à l'… pour être soignée.", a: ["infirmerie"] },
+    { g: "Schrijf zelf (oef. 1.5)" },
+    { t: "open", q: "Schrijf een persoonlijke, lange zin met <b>surveiller</b> (vervoegd!).", model: ["Pendant la récréation, l'éducateur surveille les élèves dans la cour de récréation.", "Le professeur surveille la classe pendant que nous faisons un examen difficile.", "À midi, deux professeurs surveillent les élèves qui mangent dans la cantine."] },
+    { t: "open", q: "Schrijf een zin die de betekenis van <b>l'homme à tout faire</b> toont.", model: ["Quand une lampe est cassée ou qu'une porte est bloquée, l'homme à tout faire vient tout réparer.", "Nous avons appelé l'homme à tout faire parce que le chauffage de notre classe ne marchait plus."] },
+    { t: "open", q: "Schrijf een zin die de betekenis van <b>le casier</b> toont.", model: ["Le matin, je mets mon manteau et mes livres lourds dans mon casier au deuxième étage.", "J'ai oublié la clé de mon casier à la maison, donc je dois demander de l'aide à l'homme à tout faire."] },
+    { t: "open", q: "Schrijf een zin die de betekenis van <b>l'infirmerie</b> toont.", model: ["J'ai très mal à la tête et de la fièvre, alors je vais à l'infirmerie pour me reposer.", "L'infirmerie se trouve juste à côté du secrétariat, au rez-de-chaussée."] }
+  ],
+  recap: `<ul>
+    <li>Lidwoord + accent = punten. <b>l'</b>infirmerie (f.), <b>l'</b>étage (m.), <b>l'</b>internat (m.), la biblioth<b>è</b>que, le secr<b>é</b>tariat.</li>
+    <li>Synoniemen: salle à manger = <b>cantine</b>; hôpital de l'école = <b>infirmerie</b>; étudiants = <b>élèves</b>.</li>
+    <li>Rollen: éducateur → <i>surveiller</i>; homme à tout faire → <i>réparer</i>; femme de ménage → <i>nettoyer</i>; infirmière → <i>soigner</i>; femme de confiance → <i>aider, écouter</i>; responsable TIC → <i>ordinateur, Wifi</i>; titulaire → <i>bulletin</i>.</li>
+    <li>Schrijfopdracht (rondleiding): noem plaats + wie daar werkt + wat je daar doet, in lange zinnen.</li>
+  </ul>`
+});
+
+/* ============ HOOFDSTUK 2 ============ */
+CH.push({
+  id: "classe",
+  nr: 2,
+  title: "En classe & le matériel scolaire",
+  nl: "In de klas en schoolgerief",
+  color: "teal",
+  goals: [
+    "Het <b>schoolmateriaal</b> en de <b>klasvoorwerpen</b> met lidwoord kunnen schrijven.",
+    "Zeggen <b>welk voorwerp</b> je nodig hebt in een situatie.",
+    "Je <b>klaslokaal en bureau beschrijven</b> met <b>voorzetsels van plaats</b> (sur, sous, devant, derrière, à côté de, dans, il y a).",
+    "Typische <b>klaszinnen</b> (« Je peux aller aux toilettes ? ») gebruiken.",
+    "Gevarieerde woordenschat tonen in een schrijfopdracht."
+  ],
+  summary: `
+  <div class="callout warn"><b>Let op – ontbrekend document:</b> de lijst « Le français en classe » (vooraan in je kaft / Smartschool) zat <u>niet</u> bij de aangeleverde bestanden. Deze samenvatting bevat alles uit de oefenbundel en het boek; vergelijk nog even met die lijst.</div>
+  <h4>Le matériel scolaire — schoolgerief</h4>
+  <div class="tbl-wrap"><table><thead><tr><th>Nederlands</th><th>Français</th><th>Nederlands</th><th>Français</th></tr></thead><tbody>
+   <tr><td>de boekentas / rugzak</td><td><b>le cartable / le sac à dos</b></td><td>het bord</td><td><b>le tableau</b></td></tr>
+   <tr><td>de pennenzak</td><td><b>la trousse</b> (le plumier)</td><td>krijtjes / bordstift</td><td><b>les craies / le marqueur</b></td></tr>
+   <tr><td>de balpen</td><td><b>le stylo</b></td><td>de bordenwisser</td><td><b>l'effaceur</b> (m.)</td></tr>
+   <tr><td>het potlood</td><td><b>le crayon</b></td><td>de lessenaar / het bureau</td><td><b>le banc / le bureau</b> (le pupitre)</td></tr>
+   <tr><td>de gom</td><td><b>la gomme</b></td><td>de stoel</td><td><b>la chaise</b></td></tr>
+   <tr><td>de slijper</td><td><b>le taille-crayon</b></td><td>de vuilnisbak</td><td><b>la poubelle</b></td></tr>
+   <tr><td>de lat / liniaal</td><td><b>la règle / la latte</b></td><td>het (werk)boek</td><td><b>le livre / le cahier d'exercices</b></td></tr>
+   <tr><td>de schaar</td><td><b>les ciseaux</b> (une paire de ciseaux)</td><td>de map / ringmap</td><td><b>le classeur / la farde</b></td></tr>
+   <tr><td>de lijm</td><td><b>la colle</b></td><td>het blad papier</td><td><b>la feuille</b> (de brouillon)</td></tr>
+   <tr><td>de markeerstift</td><td><b>le marqueur</b> (fluorescent) / le fluo</td><td>de rekenmachine</td><td><b>la calculatrice</b></td></tr>
+  </tbody></table></div>
+  <p class="small">Ook in het boek: <i>l'écran</i> (m.) = het scherm, <i>le tableau interactif</i>, <i>la fenêtre</i>, <i>la porte</i>, <i>le mur</i>.</p>
+
+  <h4>Voorzetsels van plaats</h4>
+  <div class="chips">
+   <span class="chip c-blue"><b>sur</b> = op</span><span class="chip c-blue"><b>sous</b> = onder</span>
+   <span class="chip c-blue"><b>devant</b> = voor</span><span class="chip c-blue"><b>derrière</b> = achter</span>
+   <span class="chip c-blue"><b>à côté de</b> = naast</span><span class="chip c-blue"><b>dans</b> = in</span>
+   <span class="chip c-blue"><b>il y a</b> = er is / er zijn</span><span class="chip"><b>à gauche / à droite</b></span>
+   <span class="chip"><b>au milieu / au centre</b></span><span class="chip"><b>au mur</b> = aan de muur</span><span class="chip"><b>par terre</b> = op de grond</span>
+  </div>
+  <p>⚠ <b>à côté de</b> + le = <b>à côté du</b> (à côté du bureau), à côté de + la = à côté de la porte.</p>
+
+  <h4>Pour ainsi dire — klaszinnen (boek p. 20)</h4>
+  <div class="tbl-wrap"><table><thead><tr><th>Français</th><th>Nederlands</th></tr></thead><tbody>
+   <tr><td>J'ai une question.</td><td>Ik heb een vraag.</td></tr>
+   <tr><td>Je suis désolé(e), mais j'ai oublié mon livre.</td><td>Het spijt me, maar ik ben mijn boek vergeten.</td></tr>
+   <tr><td>Je peux aller aux toilettes ?</td><td>Mag ik naar het toilet?</td></tr>
+   <tr><td>Le test, c'est quand ?</td><td>Wanneer is de toets?</td></tr>
+   <tr><td>C'est à quelle page ?</td><td>Op welke pagina is het?</td></tr>
+   <tr><td>Qu'est-ce que le mot « … » veut dire ?</td><td>Wat wil het woord « … » zeggen?</td></tr>
+   <tr><td>Je ne me sens pas bien. Je peux sortir ?</td><td>Ik voel me niet goed. Mag ik naar buiten?</td></tr>
+   <tr><td>Quand doit-on rendre le devoir ?</td><td>Wanneer moeten we het huiswerk indienen?</td></tr>
+  </tbody></table></div>
+  `,
+  terms: [
+    ["la trousse", "de pennenzak"], ["le taille-crayon", "de slijper (crayon = potlood, stylo = balpen!)"],
+    ["la règle / la latte", "de lat"], ["les ciseaux (m. mv.)", "de schaar — une paire de ciseaux"],
+    ["le classeur / la farde", "de (ring)map"], ["l'effaceur (m.)", "de bordenwisser"],
+    ["le banc", "de lessenaar van de leerling"], ["la feuille (de brouillon)", "het blad (kladpapier)"],
+    ["il y a", "er is / er zijn — ideaal om een lokaal te beschrijven"], ["à côté de", "naast (à côté du / de la / de l' / des)"]
+  ],
+  schemas: `<p>Klik op een voorwerp in de klas om het Franse woord en de plaats (voorzetsel) te zien. Met <b>Quiz</b> moet je zelf het juiste voorwerp aanklikken.</p><div data-widget="classroom"></div>`,
+  examples: [
+    ["Ma classe de français se trouve au deuxième étage. Dans la classe, <mark>il y a</mark> quinze bancs et trente chaises.", "Mijn klas Frans is op de tweede verdieping. In de klas zijn er 15 banken en 30 stoelen."],
+    ["<mark>Devant</mark> la classe, il y a un grand tableau blanc et le bureau de Madame Norré.", "Vooraan in de klas is er een groot wit bord en het bureau van mevrouw Norré."],
+    ["<mark>Sur</mark> mon banc, j'ai mon livre Audace, mon classeur et ma trousse.", "Op mijn bank liggen mijn boek Audace, mijn map en mijn pennenzak."],
+    ["Mon sac à dos est par terre, juste <mark>sous</mark> ma chaise.", "Mijn rugzak ligt op de grond, net onder mijn stoel."],
+    ["<mark>À côté de</mark> la porte, il y a une poubelle verte.", "Naast de deur staat een groene vuilnisbak."],
+    ["Au mur, <mark>derrière</mark> le bureau du professeur, on voit des posters de Paris.", "Aan de muur, achter het bureau van de leraar, zie je posters van Parijs."]
+  ],
+  mistakes: [
+    ["crayon ↔ stylo verwarren", "<b>le crayon</b> = potlood, <b>le stylo</b> = balpen. Een slijper = <b>un taille-crayon</b>."],
+    ["« le ciseau »", "Altijd meervoud: <b>les ciseaux</b> / une paire de ciseaux."],
+    ["« J'ai besoin de un taille-crayon »", "<b>d'un</b> taille-crayon (de + voor klinker → d')."],
+    ["« à côté de le bureau »", "<b>à côté du bureau</b>."],
+    ["Beschrijving met steeds « il y a »", "Varieer: on voit, se trouve, est posé, j'ai, je range… en gebruik verschillende voorzetsels."]
+  ],
+  flash: [
+    ["de boekentas / rugzak", "le cartable / le sac à dos"], ["de pennenzak", "la trousse"], ["de balpen", "le stylo"], ["het potlood", "le crayon"],
+    ["de gom", "la gomme"], ["de slijper", "le taille-crayon"], ["de lat", "la règle / la latte"], ["de schaar", "les ciseaux (une paire de ciseaux)"],
+    ["de lijm", "la colle"], ["de markeerstift", "le marqueur (fluorescent)"], ["het bord", "le tableau"], ["krijtjes / bordstift", "les craies / le marqueur"],
+    ["de bordenwisser", "l'effaceur"], ["de lessenaar", "le banc / le bureau"], ["de stoel", "la chaise"], ["de vuilnisbak", "la poubelle"],
+    ["het werkboek", "le cahier d'exercices"], ["de ringmap", "le classeur / la farde"], ["het blad papier", "la feuille"], ["de rekenmachine", "la calculatrice"],
+    ["naast", "à côté de"], ["achter", "derrière"], ["onder", "sous"], ["Mag ik naar het toilet?", "Je peux aller aux toilettes ?"],
+    ["Op welke pagina is het?", "C'est à quelle page ?"], ["Wat wil het woord … zeggen?", "Qu'est-ce que le mot « … » veut dire ?"],
+    ["Het spijt me, ik ben mijn boek vergeten.", "Je suis désolé(e), mais j'ai oublié mon livre."], ["Wanneer moeten we het huiswerk indienen?", "Quand doit-on rendre le devoir ?"]
+  ],
+  ex: [
+    { g: "Vertaal met lidwoord (oef. 2.1)" },
+    { t: "fill", q: "de pennenzak", a: ["la trousse", "le plumier"] },
+    { t: "fill", q: "de balpen", a: ["le stylo", "un stylo"] },
+    { t: "fill", q: "het potlood", a: ["le crayon", "un crayon"] },
+    { t: "fill", q: "de gom", a: ["la gomme", "une gomme"] },
+    { t: "fill", q: "de slijper", a: ["le taille-crayon", "un taille-crayon"] },
+    { t: "fill", q: "de schaar", a: ["les ciseaux", "une paire de ciseaux", "des ciseaux"] },
+    { t: "fill", q: "de lijm", a: ["la colle"] },
+    { t: "fill", q: "de bordenwisser", a: ["l'effaceur", "un effaceur"] },
+    { t: "fill", q: "de vuilnisbak", a: ["la poubelle", "une poubelle"] },
+    { t: "fill", q: "de rekenmachine", a: ["la calculatrice", "une calculatrice"] },
+    { t: "fill", q: "de ringmap", a: ["le classeur", "la farde"] },
+    { t: "fill", q: "de boekentas", a: ["le cartable", "le sac à dos"] },
+    { t: "fill", q: "het bord", a: ["le tableau"] },
+    { t: "fill", q: "de stoel", a: ["la chaise"] },
+    { g: "Welk voorwerp heb je nodig? (oef. 2.2)" },
+    { t: "fill", q: "J'ai fait une faute au crayon. Tu peux me prêter ___ ?", a: ["ta gomme", "une gomme"] },
+    { t: "fill", q: "Mon crayon est cassé ! Tu as ___ dans ta trousse ?", a: ["un taille-crayon"] },
+    { t: "fill", q: "Pour souligner les titres en rouge et en vert, j'utilise ___.", a: ["un marqueur fluorescent", "un marqueur", "un fluo", "des marqueurs", "un stylo rouge et vert"] },
+    { t: "fill", q: "Pour tracer une ligne bien droite en géométrie, il faut ___.", a: ["une règle", "une latte"] },
+    { t: "fill", q: "Le professeur écrit la date et le titre de la leçon sur ___.", a: ["le tableau"] },
+    { t: "fill", q: "Je range toutes mes feuilles de français dans ___.", a: ["mon classeur", "ma farde"] },
+    { t: "fill", q: "J'ai jeté mon mouchoir usagé dans ___ au coin de la classe.", a: ["la poubelle"] },
+    { g: "Klaszinnen" },
+    { t: "mc", q: "Je wil weten wat een moeilijk woord betekent. Wat zeg je?", o: ["Qu'est-ce que le mot « … » veut dire ?", "C'est à quelle page ?", "Le test, c'est quand ?", "J'ai oublié mon livre."], a: 0 },
+    { t: "mc", q: "Je voelt je niet goed en wil naar buiten.", o: ["Je peux aller aux toilettes ?", "Je ne me sens pas bien. Je peux sortir ?", "Quand doit-on rendre le devoir ?", "J'ai une question."], a: 1 },
+    { t: "mc", q: "Je klasseur Frans ligt nog thuis op je bureau.", o: ["Je suis désolé(e), mais j'ai oublié mon classeur.", "C'est à quelle page ?", "Je peux sortir ?", "Le test, c'est quand ?"], a: 0 },
+    { t: "mc", q: "« Mijn rugzak ligt <b>onder</b> mijn stoel. »", o: ["sur", "sous", "devant", "dans"], a: 1 },
+    { t: "mc", q: "« De vuilnisbak staat <b>naast</b> de deur. »", o: ["derrière la porte", "à côté de la porte", "devant la porte", "sur la porte"], a: 1 },
+    { g: "Schrijfopdracht (oef. 2.3)" },
+    { t: "open", q: "Beschrijf je klas Frans en je bank in <b>minstens 6 zinnen</b>. Varieer de woordenschat en gebruik voorzetsels van plaats.", model: [
+      "Ma classe de français se trouve au deuxième étage. Dans la classe, il y a quinze bancs et trente chaises pour les élèves. Devant la classe, il y a un grand tableau blanc et le bureau de Madame Norré. Sur mon banc, j'ai mon livre Audace, mon classeur et ma trousse. Dans ma trousse, il y a deux stylos bleus, un crayon, une gomme et une règle. À côté de la porte, il y a une poubelle verte.",
+      "Notre local de français est très grand et lumineux parce qu'il y a quatre grandes fenêtres à gauche. Au mur, derrière le bureau du professeur, on voit des posters de Paris et des règles de grammaire. Je suis assis au deuxième rang, à côté de mon meilleur ami. Sur mon pupitre, je pose toujours mon cahier d'exercices et mon plumier. Mon sac à dos est par terre, juste sous ma chaise. J'aime beaucoup l'ambiance dans cette classe !",
+      "Bienvenue dans notre salle de classe ! Quand on entre par la porte, on voit directement le bureau de la professeure à droite et le tableau interactif au milieu. Les bancs des élèves sont placés en trois rangées. Sur mon bureau, tout est bien rangé : mon classeur rouge est à gauche, mon livre est au centre et mes marqueurs fluorescents sont à droite. Dans mon cartable, j'ai aussi une paire de ciseaux, de la colle et une calculatrice pour le cours de maths."
+    ], check: { min: 6 } }
+  ],
+  recap: `<ul>
+   <li><b>crayon</b> = potlood · <b>stylo</b> = balpen · <b>gomme</b> · <b>taille-crayon</b> · <b>règle/latte</b> · <b>ciseaux</b> (mv.) · <b>colle</b> · <b>trousse</b> · <b>classeur/farde</b> · <b>cartable</b>.</li>
+   <li>In de klas: <b>tableau, effaceur, craies, banc, chaise, poubelle, bureau</b>.</li>
+   <li>Beschrijven: <b>il y a / sur / sous / devant / derrière / à côté de / dans / au mur / par terre</b>.</li>
+   <li>Vergeten lijst « Le français en classe » uit je kaft nog eens doorlezen!</li>
+  </ul>`
+});
+
+/* ============ HOOFDSTUK 3 ============ */
+CH.push({
+  id: "transport",
+  nr: 3,
+  title: "Exprimer le moyen de transport",
+  nl: "Het vervoermiddel uitdrukken (en / à)",
+  color: "amber",
+  goals: [
+    "Het verschil kennen tussen <b>« en »</b> en <b>« à »</b> bij vervoermiddelen.",
+    "Vertellen <b>hoe jij naar school gaat</b> en hoe familieleden naar hun werk/hobby gaan.",
+    "Op basis van een tekst, tabel of foto zeggen <b>hoe personen zich verplaatsen</b>.",
+    "Lange zinnen maken met een extra detail (met wie, hoe lang, waarom)."
+  ],
+  summary: `
+  <div class="rule-grid">
+   <div class="rule c-blue"><div class="rule-h">EN</div><p>Je zit <b>IN</b> het voertuig (gesloten — je stapt erin).</p>
+    <p class="mono">en voiture · en bus · en car · en train · en TGV · en métro · en tram · en avion · en bateau · en taxi · en camion · en hélicoptère</p></div>
+   <div class="rule c-amber"><div class="rule-h">À</div><p>Je zit <b>OP</b> het voertuig (open — je stapt erop) of je gaat <b>te voet</b>.</p>
+    <p class="mono">à vélo · à pied · à moto · à mobylette · à trottinette · à cheval · à rollers</p></div>
+  </div>
+  <div class="callout"><b>Uitzonderingen uit het boek (Audace p. 12):</b> <b>en V.T.T.</b> (mountainbike) en <b>en scooter</b>.<br>
+  <b>Oefenbundel:</b> « à vélo / en vélo » komt in de spreektaal voor, maar <b>gebruik op school « à vélo »</b>.</div>
+  <div class="callout warn"><b>Opgelet – tegenstrijdigheid in je documenten:</b> voor <i>scooter</i> zegt het boek en de verbetersleutel van oef. 3.1 <b>« en scooter »</b>, maar de verbetersleutel van oef. 3.2 en 3.3 schrijft <b>« à scooter »</b>. Volg de regel van het boek (<b>en scooter</b>) of vraag het even aan Mme Norré. Op deze website worden beide goedgekeurd bij scooter.</div>
+
+  <h4>Zo maak je een goede zin</h4>
+  <div class="formula"><span class="f-a">Sujet</span> + <span class="f-b">verbe (venir / aller / partir / voyager / se déplacer)</span> + <span class="f-c">(à + lieu)</span> + <span class="f-d">en / à + transport</span> + <span class="f-e">détail</span></div>
+  <p>→ <i>Le matin, je viens à l'école <b>à vélo</b> avec mon frère et le trajet dure quinze minutes.</i></p>
+  <p>Model uit het boek: <b>ils vont à + ville + préposition + moyen de transport</b><br>→ <i>En première année, ils vont à Liège <b>en bus</b>. En deuxième année, ils vont à Bruxelles <b>à vélo</b>. En quatrième année, ils vont à Londres <b>en train</b>. En sixième année, ils vont à New York <b>en avion</b>.</i></p>
+  <p>⚠ « à » vóór een <b>stad</b> (à Bruxelles) is iets anders dan « à » vóór een <b>vervoermiddel</b>.</p>
+  <h4>Met <i>prendre</i> géén voorzetsel</h4>
+  <p><b>prendre le bus / le train / le métro</b> (= de bus nemen). → <i>Madame Norré <b>prend</b> d'abord <b>le bus</b> jusqu'à Malines, puis elle vient <b>en train</b>.</i></p>
+  <h4>Handige woorden</h4>
+  <div class="chips"><span class="chip">venir / aller à l'école</span><span class="chip">se déplacer = zich verplaatsen</span><span class="chip">voyager</span><span class="chip">le trajet = de rit</span><span class="chip">garer son vélo</span><span class="chip">déposer qqn = afzetten</span><span class="chip">conduire = (iemand) brengen met de auto</span><span class="chip">un arrêt = een halte</span><span class="chip">les embouteillages = files</span><span class="chip">la trottinette = de step</span></div>
+  `,
+  terms: [
+    ["en + transport", "je zit IN het voertuig: en voiture, en bus, en train, en avion…"],
+    ["à + transport", "je zit OP het voertuig of gaat te voet: à vélo, à pied, à moto, à cheval…"],
+    ["en V.T.T. / en scooter", "uitzonderingen volgens het boek"],
+    ["à pied", "te voet (nooit « en pied »)"],
+    ["la trottinette", "de step → à trottinette"],
+    ["se déplacer", "zich verplaatsen"],
+    ["prendre le bus", "de bus nemen — zonder en/à"]
+  ],
+  schemas: `<p>Is het voertuig <b>gesloten</b> (je zit erin) of <b>open</b> (je zit erop)? Klik op een vervoermiddel en kies dan <b>EN</b> of <b>À</b>.</p><div data-widget="transport"></div>
+   <h4>Enquête mobilité (oef. 3.3)</h4><div data-widget="mobilite"></div>`,
+  examples: [
+    ["Moi, je pars chaque matin <mark>en bus</mark>. (Fleur)", "Ik vertrek elke ochtend met de bus."],
+    ["Mes amis et moi, nous partons à la gare pour aller à l'école. J'aime voyager <mark>en train</mark>. (Judith)", "Ik reis graag met de trein."],
+    ["Habitant tout près de l'école, j'y vais évidemment <mark>à pied</mark>. (Damien)", "Ik woon vlakbij, dus ik ga te voet."],
+    ["Ma maman travaille à Bruxelles, alors elle y va tous les jours <mark>en train</mark> pour éviter les embouteillages.", "Mijn mama gaat elke dag met de trein om files te vermijden."],
+    ["Pour aller chez mon meilleur ami, j'y vais <mark>à trottinette</mark> parce qu'il habite dans mon quartier.", "Ik ga met de step naar mijn beste vriend."],
+    ["En été, nous partons en vacances en France <mark>en voiture</mark> avec toute la famille et notre chien.", "In de zomer gaan we met de auto op vakantie naar Frankrijk."]
+  ],
+  mistakes: [
+    ["« en pied »", "Altijd <b>à pied</b>."], ["« à voiture », « à bus »", "Gesloten voertuig → <b>en voiture, en bus</b>."],
+    ["« en vélo »", "Op school: <b>à vélo</b>."], ["« Je prends en bus. »", "<b>Je prends le bus.</b> of <b>Je viens en bus.</b>"],
+    ["Korte zin: « Je viens à vélo. »", "Voeg details toe: <b>Je viens à l'école à vélo avec ma voisine et le trajet dure dix minutes.</b>"]
+  ],
+  flash: [
+    ["met de auto", "en voiture"], ["met de fiets", "à vélo"], ["te voet", "à pied"], ["met de bus", "en bus"], ["met de (auto)car", "en car"],
+    ["met de metro", "en métro"], ["met de scooter", "en scooter (boek)"], ["met de tram", "en tram"], ["met de trein", "en train"],
+    ["met de bromfiets", "à mobylette"], ["met de step", "à trottinette"], ["met het vliegtuig", "en avion"], ["met de moto", "à moto"],
+    ["met de TGV", "en TGV"], ["met de vrachtwagen", "en camion"], ["met de taxi", "en taxi"], ["met de boot", "en bateau"],
+    ["te paard", "à cheval"], ["met rolschaatsen", "à rollers"], ["met de helikopter", "en hélicoptère"], ["met de mountainbike", "en V.T.T."],
+    ["Wanneer gebruik je EN?", "Als je IN het voertuig zit (gesloten)."], ["Wanneer gebruik je À?", "Als je OP het voertuig zit (open) of te voet gaat."]
+  ],
+  ex: [
+    { g: "en of à? (oef. 3.1)" },
+    ...[["voiture","en"],["vélo","à"],["pied","à"],["bus","en"],["car","en"],["métro","en"],["tram","en"],["train","en"],["mobylette","à"],["trottinette","à"],["avion","en"],["moto","à"],["TGV","en"],["camion","en"],["taxi","en"],["bateau","en"],["cheval","à"],["rollers","à"],["hélicoptère","en"]]
+      .map(([w, p]) => ({ t: "mc", q: "___ " + w, o: ["en", "à"], a: p === "en" ? 0 : 1, x: p === "en" ? "Je zit IN de/het " + w + " → en." : "Je zit OP de " + w + " of gaat te voet → à." })),
+    { t: "mc", q: "___ scooter", o: ["en", "à"], a: 0, x: "Boek: uitzondering « en scooter » (de verbetersleutel gebruikt soms ook « à scooter »)." },
+    { g: "Excursion à Bruxelles (oef. 3.2)" },
+    { t: "fill", q: "Comme j'habite tout près de la gare, je viens ___ (te voet).", a: ["à pied"] },
+    { t: "fill", q: "Mon meilleur ami Noah habite à Lierre, alors il arrive ___ (met de fiets).", a: ["à vélo"] },
+    { t: "fill", q: "Leur papa les dépose ___ (met de auto).", a: ["en voiture"] },
+    { t: "fill", q: "Madame Norré prend d'abord le bus jusqu'à Malines, puis elle vient ___ (met de trein).", a: ["en train"] },
+    { t: "fill", q: "À Bruxelles, nous allons nous déplacer ___ (met de metro) et en tram.", a: ["en métro"] },
+    { t: "fill", q: "Mon cousin va nous rejoindre ___ (met de step).", a: ["à trottinette"] },
+    { t: "fill", q: "… ou ___ (met de scooter).", a: ["en scooter", "à scooter"], x: "Boek: en scooter; verbetersleutel 3.2: à scooter." },
+    { g: "Emma a beaucoup d'activités (boek p. 13)" },
+    { t: "mc", q: "Chaque journée, je vais à l'école … bus.", o: ["en", "à"], a: 0 },
+    { t: "mc", q: "Le mercredi après-midi, je vais … pied au manège pour faire une promenade … cheval.", o: ["en / en", "à / à", "à / en", "en / à"], a: 1 },
+    { t: "mc", q: "Pendant les vacances, ma famille voyage toujours … avion.", o: ["en", "à"], a: 0 },
+    { g: "Lees & antwoord (boek p. 12)" },
+    { t: "mc", q: "Arnaud: « Chaque jour, ma mère me conduit en voiture. » Hoe gaat Arnaud naar school?", o: ["en voiture", "à vélo", "en bus", "à pied"], a: 0 },
+    { t: "mc", q: "Damien habite tout près de l'école. Hoe gaat hij?", o: ["en train", "à pied", "à vélo", "en voiture"], a: 1 },
+    { t: "fill", q: "Vertaal: « In het vierde jaar gaan ze met de trein naar Londen. »", a: ["en quatrième année, ils vont à londres en train."], x: "Model: ils vont à + ville + préposition + transport." },
+    { g: "Persoonlijke vragen (oef. 3.4)" },
+    { t: "open", q: "Comment est-ce que tu viens à l'école le matin ? (met detail)", model: ["Le matin, je viens à l'école à vélo avec mon frère et le trajet dure quinze minutes.", "Quand il fait beau, je viens à pied parce que j'habite tout près de l'école à Duffel.", "Je prends d'abord le train jusqu'à la gare de Duffel, puis je marche cinq minutes à pied."], check: { transport: true } },
+    { t: "open", q: "Comment est-ce que ton papa ou ta maman va au travail ?", model: ["Mon papa va au travail en voiture parce qu'il travaille dans une entreprise à Anvers.", "Ma mère est infirmière à l'hôpital près de chez nous, donc elle va au travail à vélo électrique."], check: { transport: true } },
+    { t: "open", q: "Quand ta famille part en vacances à l'étranger, vous voyagez comment ?", model: ["En été, nous partons en vacances en France en voiture avec toute la famille et notre chien.", "Quand nous allons en Espagne ou en Italie, nous voyageons toujours en avion.", "L'année dernière, nous sommes partis aux sports d'hiver en Autriche en car de nuit."], check: { transport: true } }
+  ],
+  recap: `<ul>
+   <li><b>EN</b> = erin (voiture, bus, car, train, TGV, métro, tram, avion, bateau, taxi, camion, hélicoptère).</li>
+   <li><b>À</b> = erop / te voet (vélo, pied, moto, mobylette, trottinette, cheval, rollers).</li>
+   <li>Uitzonderingen (boek): <b>en V.T.T., en scooter</b>. Op school: <b>à vélo</b>.</li>
+   <li><b>prendre le bus</b> (geen voorzetsel). Altijd een detail toevoegen: avec qui, combien de temps, pourquoi.</li>
+  </ul>`
+});
+
+</script>
+<script>/* ===== data2.js ===== */
+/* ============ HOOFDSTUK 4 ============ */
+CH.push({
+  id: "proche",
+  nr: 4,
+  title: "Le passé récent & le futur proche",
+  nl: "Net gebeurd en binnenkort",
+  color: "violet",
+  goals: [
+    "De <b>vorming</b> kennen: passé récent = <b>venir + de/d' + infinitif</b>; futur proche = <b>aller + infinitif</b>.",
+    "<b>venir</b> en <b>aller</b> foutloos vervoegen in de indicatif présent.",
+    "Weten <b>wanneer</b> je ze gebruikt (net gebeurd ↔ straks).",
+    "Opletten voor <b>d'</b> (elisie), <b>wederkerende werkwoorden</b> en de <b>ontkenning</b>.",
+    "Toepassen in een schrijfopdracht: wat je net gedaan hebt vóór het examen en wat je straks gaat doen; een dagplanning aanvullen.",
+    "<b>Variatie</b> in werkwoorden + <b>lange zinnen</b> (NIET « Je viens de boire. » → WEL « Je viens de boire un chocolat chaud. »)."
+  ],
+  summary: `
+  <div class="rule-grid">
+   <div class="rule c-violet"><div class="rule-h">LE PASSÉ RÉCENT</div>
+    <p>Iets is <b>net / zopas</b> gebeurd. Deze tijd bestaat niet in het Nederlands; daarom gebruiken we woorden zoals <i>net</i> en <i>zopas</i>.</p>
+    <div class="formula"><span class="f-a">VENIR (présent)</span> + <span class="f-b">DE / D'</span> + <span class="f-c">INFINITIF</span></div>
+    <p><i>Je <b>viens de répondre</b> à la question.</i> — Ik heb net geantwoord op de vraag.<br><i>Les profs <b>viennent d'arriver</b>.</i> — De leerkrachten zijn zopas aangekomen.</p></div>
+   <div class="rule c-blue"><div class="rule-h">LE FUTUR PROCHE</div>
+    <p>Iets gebeurt <b>straks / binnenkort</b> (nabije toekomst, plannen). In het Nederlands: <i>gaan</i> + infinitief.</p>
+    <div class="formula"><span class="f-a">ALLER (présent)</span> + <span class="f-c">INFINITIF</span></div>
+    <p><i>Je <b>vais répondre</b> à la question.</i> — Ik ga antwoorden op de vraag.<br><i>Les profs <b>vont arriver</b> tout de suite.</i> — De leerkrachten gaan zo meteen aankomen.</p></div>
+  </div>
+  <h4>Vervoeging venir & aller (présent)</h4>
+  <div class="tbl-wrap"><table class="conj"><thead><tr><th></th><th class="c-violet-t">venir + de</th><th class="c-blue-t">aller</th></tr></thead><tbody>
+   <tr><td>je</td><td>viens de finir</td><td>vais étudier</td></tr>
+   <tr><td>tu</td><td>viens d'arriver</td><td>vas regarder</td></tr>
+   <tr><td>il / elle / on</td><td>vient de manger</td><td>va sortir</td></tr>
+   <tr><td>nous</td><td>venons de partir</td><td>allons jouer</td></tr>
+   <tr><td>vous</td><td>venez de lire</td><td>allez prendre</td></tr>
+   <tr><td>ils / elles</td><td>viennent de faire</td><td>vont aller</td></tr>
+  </tbody></table></div>
+  <h4>Drie valkuilen</h4>
+  <ol>
+   <li><b>De → d'</b> voor een klinker of h muet: <i>Nous venons <b>d'</b>écrire les réponses. Tu viens <b>d'</b>arriver.</i></li>
+   <li><b>Wederkerende werkwoorden</b>: het voornaamwoord past zich aan aan het onderwerp: <i>Je viens de <b>me</b> lever. Nous allons <b>nous</b> amuser. Tu vas <b>t'</b>amuser. Elles viennent de <b>se</b> lever.</i></li>
+   <li><b>Ontkenning</b> rond het vervoegde werkwoord (venir / aller): <i>Nous <b>ne</b> venons <b>pas</b> de partir. Nous <b>n'</b>allons <b>pas</b> oublier nos affaires.</i></li>
+  </ol>
+  <p>⚠ Bij de futur proche staat er <b>géén voorzetsel</b> tussen aller en de infinitief (niet « je vais de manger »). Bij de passé récent mag je <b>de</b> nooit vergeten!</p>
+  <h4>En het présent?</h4>
+  <p>Wat <b>nu</b> gebeurt, schrijf je in de <b>indicatif présent</b>: <i>Maintenant, j'étudie pour le test.</i> (Agenda's van Fleur en Judith, boek p. 15: groen = passé récent, geel = présent, oranje = futur proche.)</p>
+  `,
+  terms: [
+    ["le passé récent", "venir (présent) + de/d' + infinitif — iets is net gebeurd"],
+    ["le futur proche", "aller (présent) + infinitif — iets gebeurt straks/binnenkort"],
+    ["l'élision", "de → d' voor klinker of h muet (venir d'arriver)"],
+    ["un verbe pronominal", "wederkerend werkwoord (se lever): voornaamwoord past zich aan (je viens de me lever)"],
+    ["l'infinitif", "de onvervoegde vorm: manger, finir, prendre"],
+    ["l'indicatif présent", "wat nu gebeurt (maintenant)"]
+  ],
+  schemas: `<p>De tijdlijn toont waar elke tijd staat ten opzichte van <b>NU</b>. Klik op een punt.</p><div data-widget="timeline"></div>
+   <h4>Le planning de Léa — het is nu 14h30 (oef. 4.3)</h4><p>Kies voor elk uur eerst de juiste tijd, en schrijf/lees dan de zin.</p><div data-widget="lea"></div>
+   <h4>Vervoegingsbouwer</h4><div data-widget="conjugator" data-tenses="pr,fp"></div>`,
+  examples: [
+    ["Je <mark class='t-pr'>viens de terminer</mark> mon examen de français et je <mark class='t-pr'>viens de sortir</mark> de la classe.", "Ik heb net mijn examen Frans beëindigd en ben net uit de klas gekomen."],
+    ["Cet après-midi, je <mark class='t-fp'>vais rentrer</mark> à la maison à vélo.", "Deze namiddag ga ik met de fiets naar huis."],
+    ["Il est 07h15 et Thomas a encore les yeux fermés : il <mark class='t-pr'>vient de se réveiller</mark> !", "Thomas is net wakker geworden."],
+    ["Ce soir, nous <mark class='t-fp'>allons manger</mark> des pizzas en famille devant la télé !", "Vanavond gaan we pizza eten."],
+    ["Le cuisinier <mark class='t-pr'>vient de terminer</mark> la mise en place. Maintenant, il <mark class='t-fp'>va cuire</mark> la viande.", "De kok is net klaar; nu gaat hij het vlees bakken."]
+  ],
+  mistakes: [
+    ["« Je viens manger » (zonder de)", "<b>Je viens de manger</b> — anders betekent het « ik kom eten »!"],
+    ["« Je viens de arriver »", "Elisie: <b>Je viens d'arriver</b>."],
+    ["« Je vais de manger »", "Geen voorzetsel: <b>Je vais manger</b>."],
+    ["« Je viens de se lever »", "Voornaamwoord aanpassen: <b>Je viens de me lever</b>, tu vas <b>t'</b>amuser."],
+    ["« Nous venons ne pas de partir »", "Ontkenning rond venir/aller: <b>Nous ne venons pas de partir</b>, <b>nous n'allons pas oublier</b>."],
+    ["Twee werkwoorden vervoegd: « Je vais mange »", "Het tweede werkwoord blijft een <b>infinitief</b>: je vais manger."],
+    ["Te kort: « Je viens de boire. »", "« Je viens de boire <b>un délicieux chocolat chaud à la cantine</b>. »"]
+  ],
+  flash: [
+    ["Vorming passé récent?", "venir (présent) + de/d' + infinitif"], ["Vorming futur proche?", "aller (présent) + infinitif"],
+    ["venir: je / tu / il", "viens / viens / vient"], ["venir: nous / vous / ils", "venons / venez / viennent"],
+    ["aller: je / tu / il", "vais / vas / va"], ["aller: nous / vous / ils", "allons / allez / vont"],
+    ["Ik heb net mijn examen beëindigd.", "Je viens de terminer mon examen."], ["Ik ga vanavond een serie kijken.", "Ce soir, je vais regarder une série."],
+    ["Zij (mv. vr.) zijn net opgestaan.", "Elles viennent de se lever."], ["Je gaat je amuseren.", "Tu vas t'amuser."],
+    ["We zijn niet net vertrokken.", "Nous ne venons pas de partir."], ["We gaan onze spullen niet vergeten.", "Nous n'allons pas oublier nos affaires."],
+    ["Wanneer passé récent?", "Een actie die net/zopas gebeurd is."], ["Wanneer futur proche?", "Een actie die straks/binnenkort gebeurt (plannen)."],
+    ["De → d' wanneer?", "Voor een klinker of een h muet (venir d'arriver)."]
+  ],
+  ex: [
+    { g: "Drill passé récent (oef. 4.1) — schrijf enkel het werkwoord" },
+    ...[["Je (terminer) mon examen.", "viens de terminer"], ["Tu (arriver) à l'école à vélo.", "viens d'arriver"], ["Il (boire) un chocolat chaud.", "vient de boire"],
+      ["Elle (envoyer) un message à sa copine.", "vient d'envoyer"], ["On (recevoir) nos notes de français.", "vient de recevoir"], ["Nous (faire) une promenade en forêt.", "venons de faire"],
+      ["Vous (écouter) une chanson française.", "venez d'écouter"], ["Ils (prendre) le train de 08h10.", "viennent de prendre"], ["Elles (se lever) à sept heures.", "viennent de se lever"],
+      ["Je (se préparer) pour le cours.", "viens de me préparer"], ["Tu (voir) le nouveau film au cinéma ?", "viens de voir"], ["Nous (ouvrir) nos livres à la page 12.", "venons d'ouvrir"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a], x: "venir (présent) + de/d' + infinitif." })),
+    { g: "Drill futur proche (oef. 4.2)" },
+    ...[["Ce soir, je (regarder) une série.", "vais regarder"], ["Demain, tu (aller) chez le dentiste.", "vas aller"], ["Bientôt, il (pleuvoir) très fort.", "va pleuvoir"],
+      ["Ce weekend, elle (rendre visite) à sa tante.", "va rendre visite"], ["Dans cinq minutes, on (commencer) le test.", "va commencer"], ["Samedi prochain, nous (organiser) une fête.", "allons organiser"],
+      ["Vous (partir) en vacances en Espagne ?", "allez partir"], ["Les élèves (étudier) leur vocabulaire.", "vont étudier"], ["Je (se coucher) tôt ce soir.", "vais me coucher"],
+      ["Tu (s'amuser) à la journée portes ouvertes.", "vas t'amuser"], ["Nous (ne pas oublier) nos affaires.", "n'allons pas oublier"], ["Elles (faire) du shopping à Anvers.", "vont faire"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a], x: "aller (présent) + infinitif." })),
+    { g: "Boek p. 16-18" },
+    { t: "fill", q: "(prendre – P.R.) Mon frère ___ une douche. Maintenant, c'est à moi !", a: ["vient de prendre"] },
+    { t: "fill", q: "(entendre – P.R.) Je ___ la sonnerie. Les cours vont commencer.", a: ["viens d'entendre"] },
+    { t: "fill", q: "(ne pas partir – P.R.) Nous ___ à l'école.", a: ["ne venons pas de partir"], x: "Ontkenning rond venir." },
+    { t: "fill", q: "Maak een zin in de passé récent: le bus – mon copain – attendre", a: ["mon copain vient d'attendre le bus"] },
+    { t: "fill", q: "(nager – F.P.) Ton petit ami et toi, vous ___ dans la piscine maintenant ? Chouette !", a: ["allez nager"] },
+    { t: "fill", q: "(correspondre – F.P.) Cet après-midi, nous ___ avec d'autres élèves francophones.", a: ["allons correspondre"] },
+    { t: "fill", q: "Zet in de futur proche: « Je lis un livre pour le cours de français. »", a: ["je vais lire un livre pour le cours de français"] },
+    { t: "fill", q: "Zet in de futur proche: « Les élèves écrivent toutes les tâches dans leur agenda. »", a: ["les élèves vont écrire toutes les tâches dans leur agenda"] },
+    { g: "Le planning de Léa (oef. 4.3) — het is 14h30" },
+    { t: "mc", q: "08h00 – Léa a pris le bus. Welke zin is juist?", o: ["À 08h00, elle va prendre le bus.", "À 08h00, elle vient de prendre le bus pour venir à l'école.", "À 08h00, elle vient prendre le bus."], a: 1, x: "08h00 ligt vóór 14h30 → passé récent." },
+    { t: "mc", q: "15h30 – match de volley.", o: ["À 15h30, elle vient de participer à un match de volley.", "À 15h30, elle va participer à un match de volley sur le terrain de sport.", "À 15h30, elle va de participer à un match."], a: 1, x: "15h30 ligt ná 14h30 → futur proche." },
+    { t: "fill", q: "12h30 – déjeuner à la cantine avec Emma: « À 12h30, elle ___ à la cantine avec Emma. »", a: ["vient de déjeuner"] },
+    { t: "fill", q: "18h00 – réviser sa grammaire: « À 18h00, elle ___ sa grammaire française dans sa chambre. »", a: ["va réviser"] },
+    { g: "Schrijfopdracht (oef. 4.4)" },
+    { t: "open", q: "Je komt net uit je examen Frans. Schrijf een Snapchat-bericht aan Hugo: <b>2 dingen die je net gedaan hebt</b> (passé récent) en <b>2 dingen die je straks gaat doen</b> (futur proche). Volledige, gevarieerde zinnen!", model: [
+      "Salut Hugo ! Ça va ? Moi, je viens de terminer mon examen de français et je viens de sortir de la classe. Cet après-midi, je vais rentrer à la maison à vélo et ce soir je vais regarder un bon film avec ma sœur. À demain !",
+      "Coucou Hugo ! Ouf, je viens de finir mon test de grammaire avec Madame Norré et je viens de boire un chocolat chaud à la cantine pour me détendre. Après les cours, je vais aller à l'entraînement de foot avec mes copains. Ce soir, je vais étudier mon vocabulaire d'anglais. Et toi, tu vas faire quoi ?",
+      "Hello Hugo ! Je suis trop content : je viens de réussir mon examen de français et je viens d'envoyer un message à ma maman pour lui dire la bonne nouvelle ! À 16h00, je vais prendre le train pour aller en ville. Ce soir, nous allons manger des pizzas en famille devant la télé !"
+    ], check: { pr: 2, fp: 2 } }
+  ],
+  recap: `<ul>
+   <li><span class="tag t-pr">P.R.</span> <b>venir + de/d' + inf.</b> = net gebeurd. viens, viens, vient, venons, venez, viennent.</li>
+   <li><span class="tag t-fp">F.P.</span> <b>aller + inf.</b> = straks. vais, vas, va, allons, allez, vont.</li>
+   <li>d' voor klinker · je viens de <b>me</b> lever · <b>ne</b> venons <b>pas</b> de · <b>n'</b>allons <b>pas</b>.</li>
+   <li>Lange zinnen: wat? + waar? + met wie? + wanneer?</li>
+  </ul>`
+});
+
+/* ============ HOOFDSTUK 5 ============ */
+CH.push({
+  id: "futur",
+  nr: 5,
+  title: "Le futur simple",
+  nl: "De eenvoudige toekomende tijd",
+  color: "green",
+  goals: [
+    "De <b>vorming</b> kennen: <b>infinitief + -ai, -as, -a, -ons, -ez, -ont</b>.",
+    "Weten dat je de <b>-e</b> van werkwoorden op <b>-re</b> weglaat (prendre → je prendrai).",
+    "De <b>onregelmatige stammen</b> uit het hoofd kennen.",
+    "Weten <b>wanneer</b> je de futur simple gebruikt: iets dat (met grote waarschijnlijkheid) in de toekomst zal gebeuren; voornemens, beloftes, vakantieplannen.",
+    "Toepassen in een schrijfopdracht: <b>goede voornemens</b> (schooljaar / 2027), wat je in de <b>vakantie</b> zal doen — met variatie en lange zinnen."
+  ],
+  summary: `
+  <div class="rule c-green"><div class="rule-h">VORMING</div>
+   <div class="formula"><span class="f-c">INFINITIF</span> (zonder -e bij -re) + <span class="f-g">-ai · -as · -a · -ons · -ez · -ont</span></div>
+   <p>De uitgangen zijn dezelfde als de vormen van <b>avoir</b> (ai, as, a, (av)ons, (av)ez, ont). In het Nederlands: <i>zal / zullen</i> + infinitief.</p>
+  </div>
+  <div class="tbl-wrap"><table class="conj"><thead><tr><th></th><th>parler</th><th>finir</th><th>prendre (-e weg!)</th></tr></thead><tbody>
+   <tr><td>je</td><td>parler<b class="g">ai</b></td><td>finir<b class="g">ai</b></td><td>prendr<b class="g">ai</b></td></tr>
+   <tr><td>tu</td><td>parler<b class="g">as</b></td><td>finir<b class="g">as</b></td><td>prendr<b class="g">as</b></td></tr>
+   <tr><td>il / elle / on</td><td>parler<b class="g">a</b></td><td>finir<b class="g">a</b></td><td>prendr<b class="g">a</b></td></tr>
+   <tr><td>nous</td><td>parler<b class="g">ons</b></td><td>finir<b class="g">ons</b></td><td>prendr<b class="g">ons</b></td></tr>
+   <tr><td>vous</td><td>parler<b class="g">ez</b></td><td>finir<b class="g">ez</b></td><td>prendr<b class="g">ez</b></td></tr>
+   <tr><td>ils / elles</td><td>parler<b class="g">ont</b></td><td>finir<b class="g">ont</b></td><td>prendr<b class="g">ont</b></td></tr>
+  </tbody></table></div>
+  <p>Voorbeelden -re: écrire → <i>il écrira</i>; dire → <i>nous dirons</i>; attendre → <i>ils attendront</i>; mettre → <i>vous mettrez</i>; lire → <i>ils liront</i>.</p>
+  <h4>Onregelmatige stammen — van buiten leren!</h4>
+  <div class="stems">
+   ${[["être","ser-","je serai"],["avoir","aur-","j'aurai"],["aller","ir-","j'irai"],["faire","fer-","je ferai"],["venir","viendr-","je viendrai"],["tenir","tiendr-","je tiendrai"],["voir","verr-","je verrai"],["pouvoir","pourr-","je pourrai"],["vouloir","voudr-","je voudrai"],["savoir","saur-","je saurai"],["devoir","devr-","je devrai"],["recevoir","recevr-","je recevrai"],["envoyer","enverr-","j'enverrai"],["courir","courr-","je courrai"]]
+     .map(([i,s,e]) => `<div class="stem"><span>${i}</span><b>${s}</b><small>${e}</small></div>`).join("")}
+  </div>
+  <div class="callout"><b>Lijst vergelijken:</b> het boek (p. 26) geeft être, avoir, aller, faire, courir, pouvoir, vouloir, recevoir, venir, devoir, voir. De oefenbundel voegt <b>tenir, savoir, envoyer</b> toe (maar noemt courir niet). Leer ze <b>alle 14</b>.</div>
+  <p>Let ook op: <b>il y a → il y aura</b> · <b>il fait froid → il fera froid</b> · acheter → j'<b>achè</b>terai (accent grave).</p>
+  <h4>Wanneer?</h4>
+  <p>Een actie die <b>(met grote waarschijnlijkheid) in de toekomst</b> zal gebeuren, vaak verder weg dan de futur proche: <i>demain, l'été prochain, l'année prochaine, en 2027, plus tard, quand je serai grand…</i> Ideaal voor <b>beloftes</b> en <b>goede voornemens</b>.</p>
+  `,
+  terms: [
+    ["le futur simple", "toekomende tijd: infinitief + -ai, -as, -a, -ons, -ez, -ont (zal/zullen)"],
+    ["le radical (la base)", "de stam waarop je de uitgang plakt: parler-, finir-, prendr-, ser-…"],
+    ["les terminaisons", "de uitgangen: -ai, -as, -a, -ons, -ez, -ont"],
+    ["une résolution", "een (goed) voornemen"], ["une promesse", "een belofte"]
+  ],
+  schemas: `<p>Bouw zelf vormen: kies een werkwoord, een persoon en de tijd. Je ziet de <b>stam</b> en de <b>uitgang</b> in kleur.</p><div data-widget="conjugator" data-tenses="fs,cond"></div>
+  <h4>Stammen-trainer</h4><p>Klik op een kaart om de stam te zien. Probeer eerst zelf!</p><div data-widget="stems"></div>`,
+  examples: [
+    ["En 2027, j'<mark class='t-fs'>étudierai</mark> mes leçons de français chaque semaine pour avoir de bonnes notes.", "In 2027 zal ik elke week mijn lessen Frans studeren."],
+    ["Ensuite, je <mark class='t-fs'>ferai</mark> plus de sport et j'<mark class='t-fs'>irai</mark> à l'école à vélo tous les jours.", "Daarna zal ik meer sporten en elke dag met de fiets naar school gaan."],
+    ["Là-bas, il <mark class='t-fs'>fera</mark> très froid, mais il y <mark class='t-fs'>aura</mark> beaucoup de neige.", "Daar zal het heel koud zijn, maar er zal veel sneeuw liggen."],
+    ["L'année prochaine, je <mark class='t-fs'>choisirai</mark> l'option langues modernes.", "Volgend jaar zal ik de optie moderne talen kiezen."],
+    ["Mes parents <mark class='t-fs'>seront</mark> très fiers de moi !", "Mijn ouders zullen heel trots op mij zijn!"]
+  ],
+  mistakes: [
+    ["« je prenderai »", "-e van -re weglaten: <b>je prendrai</b>, ils attendront, nous écrirons."],
+    ["« j'allerai », « je faisserai »", "Onregelmatig: <b>j'irai, je ferai</b>, je serai, j'aurai, je verrai, je viendrai…"],
+    ["« je pourais » / « je pourai »", "Dubbele r: <b>je pourrai</b>, je verrai, j'enverrai, je courrai."],
+    ["Futur simple ↔ conditionnel verwarren", "<b>je voudrai</b> (zal willen) ≠ <b>je voudrais</b> (zou willen). Futur = -ai/-as/-a; conditionnel = -ais/-ait."],
+    ["« je achèterai »", "Elisie: <b>j'</b>achèterai, <b>j'</b>irai, <b>j'</b>aurai, <b>j'</b>étudierai."],
+    ["Te kort: « Je partirai. »", "« Je partirai <b>en vacances avec ma famille</b>. »"]
+  ],
+  flash: [
+    ["Uitgangen futur simple", "-ai, -as, -a, -ons, -ez, -ont"], ["être (futur)", "ser- → je serai"], ["avoir", "aur- → j'aurai"], ["aller", "ir- → j'irai"],
+    ["faire", "fer- → je ferai"], ["venir", "viendr- → je viendrai"], ["tenir", "tiendr- → je tiendrai"], ["voir", "verr- → je verrai"],
+    ["pouvoir", "pourr- → je pourrai"], ["vouloir", "voudr- → je voudrai"], ["savoir", "saur- → je saurai"], ["devoir", "devr- → je devrai"],
+    ["recevoir", "recevr- → je recevrai"], ["envoyer", "enverr- → j'enverrai"], ["courir", "courr- → je courrai"],
+    ["prendre → ils …", "ils prendront (-e weg)"], ["il y a → futur", "il y aura"], ["Ik zal volgend jaar meer sporten.", "L'année prochaine, je ferai plus de sport."],
+    ["Wanneer futur simple?", "Iets dat (met grote waarschijnlijkheid) in de toekomst zal gebeuren: plannen, beloftes, voornemens."]
+  ],
+  ex: [
+    { g: "Drill intensif (oef. 5.1)" },
+    ...[["(parler) Demain, je ___ avec le directeur.","parlerai"],["(finir) Nous ___ les examens vendredi.","finirons"],["(attendre) Ils ___ le bus devant l'école.","attendront"],
+      ["(choisir) Tu ___ quelle option l'année prochaine ?","choisiras"],["(étudier) Elle ___ ses verbes irréguliers.","étudiera"],["(prendre) Je ___ le train de 07h45.","prendrai"],
+      ["(mettre) Vous ___ votre manteau, il fait froid.","mettrez"],["(écrire) Nous ___ une carte postale.","écrirons"],["(lire) Les élèves ___ un roman en classe.","liront"],
+      ["(remplir) Je ___ ce formulaire en ligne.","remplirai"],["(être) Vous ___ à l'heure à la gare ?","serez"],["(avoir) Tu ___ le temps de m'aider ?","auras"],
+      ["(aller) L'été prochain, nous ___ en France.","irons"],["(faire) Qu'est-ce que vous ___ ce weekend ?","ferez"],["(venir) Mes grands-parents ___ dimanche.","viendront"],
+      ["(voir) On ___ bien ce qui se passera !","verra"],["(pouvoir) Je ___ enfin dormir tard !","pourrai"],["(vouloir) Est-ce qu'il ___ venir avec nous ?","voudra"],
+      ["(devoir) Tu ___ ranger ta chambre.","devras"],["(recevoir) Demain, elle ___ un beau cadeau.","recevra"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a] })),
+    { g: "Les vacances en Suisse (oef. 5.2)" },
+    ...[["(partir) Ma famille et moi, nous ___ à la montagne, en Suisse !","partirons"],["(prendre) Le samedi matin, nous ___ la voiture très tôt.","prendrons"],
+      ["(faire) Là-bas, il ___ très froid.","fera"],["(faire) Chaque matin, mon frère et moi, nous ___ du ski.","ferons"],["(manger) À midi, nous ___ une délicieuse fondue.","mangerons"],
+      ["(visiter) L'après-midi, maman ___ les petits villages suisses.","visitera"],["(acheter) Elle ___ du chocolat suisse pour toute la famille.","achètera"],["(pouvoir) Je suis sûr que nous ___ passer des vacances inoubliables !","pourrons"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a] })),
+    { g: "Boek p. 27-28" },
+    { t: "mc", q: "Welke zin staat in de futur simple?", o: ["Le dimanche matin, nous mangeons des croissants.", "Je t'inviterai à ma fête samedi.", "Je pourrais vous aider.", "Tu es créatif ?"], a: 1 },
+    { t: "mc", q: "Welke zin staat in de futur simple?", o: ["Le weekend, nous dormons jusqu'à midi.", "Je pourrais vous aider.", "Quand Louis sera grand, il deviendra médecin.", "Tu es créatif ?"], a: 2 },
+    { t: "mc", q: "« Je pourrais vous aider. » Welke tijd?", o: ["futur simple", "conditionnel présent", "futur proche", "présent"], a: 1, x: "-ais = conditionnel. Futur zou zijn: je pourrai." },
+    { t: "fill", q: "(découvrir) Le visiteur ___ comment ces animaux se protègent contre le climat.", a: ["découvrira"] },
+    { t: "fill", q: "(apprendre) Les adolescents ___ à comparer différentes espèces de primates.", a: ["apprendront"] },
+    { t: "fill", q: "(houden van) Je t'___ jusqu'à l'infini, mon amour !", a: ["aimerai"] },
+    { t: "fill", q: "(maken) Il ___ un dessin pour son père.", a: ["fera"] },
+    { t: "fill", q: "(gaan) Demain, nous ___ à la fête.", a: ["irons"] },
+    { t: "fill", q: "(hebben) Tu ___ raison.", a: ["auras"] },
+    { t: "fill", q: "(veranderen) Vous ___ d'opinion. J'en suis sûr.", a: ["changerez"] },
+    { t: "fill", q: "Fleur: « Ce ___ (être) la première fois que je visiterai un zoo. »", a: ["sera"] },
+    { t: "fill", q: "Damien: « Le prof a dit que nous prendrons le bus qui ___ (partir) à 7h30. »", a: ["partira"] },
+    { t: "fill", q: "Damien: « Tu ___ (remarquer) qu'il y a quelques restaurants dans le parc. »", a: ["remarqueras"] },
+    { t: "fill", q: "Fleur: « Nous ___ (commander) des frites et nous les partagerons ! »", a: ["commanderons"] },
+    { t: "fill", q: "Voeg « demain » toe: Il vient de trouver un cadeau fantastique. → Demain, il ___ un cadeau fantastique.", a: ["trouvera"] },
+    { t: "fill", q: "Nous allons à la fête de Fatima. → Demain, nous ___ à la fête de Fatima.", a: ["irons"] },
+    { t: "fill", q: "Elles font de la musique. → Demain, elles ___ de la musique.", a: ["feront"] },
+    { t: "fill", q: "Je suis le gagnant. → Demain, je ___ le gagnant.", a: ["serai"] },
+    { g: "Schrijfopdracht (oef. 5.3)" },
+    { t: "open", q: "Mes bonnes résolutions pour 2027: schrijf <b>minstens 5 zinnen</b> in de futur simple met <b>5 verschillende werkwoorden</b>. Geen zinnen van 3 woorden!", model: [
+      "En 2027, je prendrai de bonnes résolutions pour l'école et pour ma santé. D'abord, j'étudierai mes leçons de français chaque semaine pour avoir de bonnes notes. Ensuite, je ferai plus de sport et j'irai à l'école à vélo tous les jours. Je mangerai aussi plus de fruits et de légumes à midi. Enfin, je rangerai ma chambre chaque samedi matin !",
+      "Pour l'année 2027, j'ai beaucoup de projets importants. Premièrement, je serai plus attentif en classe et je poserai des questions aux professeurs quand je ne comprends pas. Deuxièmement, je lirai deux livres en français pendant les vacances. Troisièmement, je passerai moins de temps sur mon smartphone le soir et je dormirai huit heures par nuit. Mes parents seront très fiers de moi !",
+      "Dès le mois de janvier 2027, je changerai mes mauvaises habitudes ! Je préparerai toujours mon cartable le soir avant de dormir pour ne rien oublier. À l'école, j'aiderai mes camarades de classe quand ils auront des difficultés. Le mercredi après-midi, je participerai à un club de théâtre pour améliorer mon expression orale. Avec ces efforts, je réussirai mon année sans problème !"
+    ], check: { min: 5, fs: 5 } }
+  ],
+  recap: `<ul>
+   <li><span class="tag t-fs">F.S.</span> <b>infinitief + ai, as, a, ons, ez, ont</b> · -re: e weg (prendrai).</li>
+   <li>ser · aur · ir · fer · viendr · tiendr · verr · pourr · voudr · saur · devr · recevr · enverr · courr.</li>
+   <li>il y aura · il fera · j'achèterai · j'irai.</li>
+   <li>Gebruik: later, plannen, voornemens, beloftes (demain, l'année prochaine, en 2027).</li>
+  </ul>`
+});
+
+/* ============ HOOFDSTUK 6 ============ */
+CH.push({
+  id: "cond",
+  nr: 6,
+  title: "Le conditionnel présent",
+  nl: "Beleefdheid, wensen en raad",
+  color: "orange",
+  goals: [
+    "De <b>vorming</b> kennen: <b>stam van de futur simple + -ais, -ais, -ait, -ions, -iez, -aient</b>.",
+    "Weten <b>wanneer</b>: beleefde vraag, wens/droom, voorstel/raad, wat je zou veranderen.",
+    "Een <b>onbeleefde mail herschrijven</b> tot een beleefde mail (aanspreking, slot, vous/votre i.p.v. tu/ton).",
+    "Zeggen wat je zou <b>veranderen aan onze school</b> en wat je <b>dromen</b> zijn.",
+    "Variatie + lange zinnen (NIET « Je mangerais. » → WEL « Je mangerais des bonbons chaque jour. »)."
+  ],
+  summary: `
+  <div class="rule c-orange"><div class="rule-h">VORMING</div>
+   <div class="formula"><span class="f-c">STAM VAN DE FUTUR SIMPLE</span> (= infinitief, -re zonder e, of onregelmatige stam) + <span class="f-o">-ais · -ais · -ait · -ions · -iez · -aient</span></div>
+   <p>Het boek zegt: <b>infinitif + -ais, -ais, -ait, -ions, -iez, -aient</b>, met uitzonderingen (être → ser-, avoir → aur-, pouvoir → pourr-, vouloir → voudr-). Dat zijn precies <b>dezelfde stammen als bij de futur simple</b>. De uitgangen zijn die van de imparfait. In het Nederlands: <i>zou / zouden</i> + infinitief.</p>
+  </div>
+  <div class="tbl-wrap"><table class="conj"><thead><tr><th></th><th>aimer</th><th>vouloir</th><th>pouvoir</th><th>être</th></tr></thead><tbody>
+   <tr><td>je</td><td>aimer<b class="o">ais</b></td><td>voudr<b class="o">ais</b></td><td>pourr<b class="o">ais</b></td><td>ser<b class="o">ais</b></td></tr>
+   <tr><td>tu</td><td>aimer<b class="o">ais</b></td><td>voudr<b class="o">ais</b></td><td>pourr<b class="o">ais</b></td><td>ser<b class="o">ais</b></td></tr>
+   <tr><td>il / elle / on</td><td>aimer<b class="o">ait</b></td><td>voudr<b class="o">ait</b></td><td>pourr<b class="o">ait</b></td><td>ser<b class="o">ait</b></td></tr>
+   <tr><td>nous</td><td>aimer<b class="o">ions</b></td><td>voudr<b class="o">ions</b></td><td>pourr<b class="o">ions</b></td><td>ser<b class="o">ions</b></td></tr>
+   <tr><td>vous</td><td>aimer<b class="o">iez</b></td><td>voudr<b class="o">iez</b></td><td>pourr<b class="o">iez</b></td><td>ser<b class="o">iez</b></td></tr>
+   <tr><td>ils / elles</td><td>aimer<b class="o">aient</b></td><td>voudr<b class="o">aient</b></td><td>pourr<b class="o">aient</b></td><td>ser<b class="o">aient</b></td></tr>
+  </tbody></table></div>
+  <h4>Wanneer gebruik je het?</h4>
+  <div class="use-grid">
+   <div><b>1. Beleefd vragen</b> (conditionnel de politesse)<br><i>Pourriez-vous m'aider ? · J'aimerais recevoir une brochure. · Voudriez-vous m'envoyer une brochure ?</i></div>
+   <div><b>2. Wens, droom, voorstel</b><br><i>J'aimerais devenir pilote. · On pourrait organiser une fête. · Tu voudrais venir chez moi ?</i></div>
+   <div><b>3. Raad geven</b><br><i>À ta place, je ferais mes devoirs. · Vous devriez relire votre texte.</i></div>
+   <div><b>4. Wat je zou veranderen</b><br><i>Si j'étais directeur, je changerais l'horaire des cours.</i></div>
+  </div>
+  <p class="small">« Si j'étais… » (als ik … was) is een vaste aanloop uit de schrijfopdracht; daarna volgt de conditionnel.</p>
+  <p>💡 Om nog beleefder te zijn: voeg <b>« s'il vous plaît »</b> of <b>« s'il te plaît »</b> toe.</p>
+
+  <h4>Een beleefde e-mail schrijven</h4>
+  <div class="tbl-wrap"><table><thead><tr><th>Onderdeel</th><th class="bad">Onbeleefd ✗</th><th class="good">Beleefd ✓</th></tr></thead><tbody>
+   <tr><td>Onderwerp (Objet)</td><td>examen de français</td><td>Questions concernant l'examen de français</td></tr>
+   <tr><td>Aanspreking</td><td>Coucou madame / Slt Lisa</td><td>Bonjour Madame Norré, / Chère Madame Myrène, / Monsieur, Madame,</td></tr>
+   <tr><td>Aanspreekvorm</td><td>tu, ton, ta, tes, te</td><td><b>vous, votre, vos</b></td></tr>
+   <tr><td>Werkwoorden</td><td>Je veux… / Tu peux… ?</td><td>Je <b>voudrais</b>… / <b>Pourriez-vous</b>… ? / <b>Seriez-vous</b>… ?</td></tr>
+   <tr><td>Beleefdheid</td><td>—</td><td>s'il vous plaît · Je vous remercie · Merci d'avance</td></tr>
+   <tr><td>Slot</td><td>A+ ! :-) / À + / :-D</td><td><b>Cordialement,</b> / Meilleures salutations, + voornaam (en naam)</td></tr>
+  </tbody></table></div>
+  <p class="small">Afkortingen uit het boek: <b>Slt</b> = salut · <b>A+ / À +</b> = à plus (tard). Niet gebruiken in een formele mail!</p>
+  `,
+  terms: [
+    ["le conditionnel présent", "zou/zouden: stam van de futur simple + -ais, -ais, -ait, -ions, -iez, -aient"],
+    ["le conditionnel de politesse", "conditionnel om iets beleefd te vragen (je voudrais, pourriez-vous)"],
+    ["la formule d'appel", "de aanspreking in een mail (Bonjour Madame…, / Chère Madame…,)"],
+    ["la formule de politesse", "de slotformule (Cordialement, / Meilleures salutations,)"],
+    ["le vouvoiement", "« vous » gebruiken (beleefd) i.p.v. « tu »"],
+    ["l'émetteur", "de afzender van een bericht"], ["le canal", "het kanaal (un courriel, une lettre…)"],
+    ["un souhait", "een wens"], ["en annexe", "in bijlage"]
+  ],
+  schemas: `<p>Vergelijk de onbeleefde en de beleefde mail. Klik op een gemarkeerd stuk voor uitleg.</p><div data-widget="mail"></div>
+   <h4>Futur simple of conditionnel? — het verschil zit in de uitgang</h4><div data-widget="fscond"></div>
+   <h4>Vervoegingsbouwer</h4><div data-widget="conjugator" data-tenses="cond,fs"></div>`,
+  examples: [
+    ["Je <mark class='t-c'>voudrais</mark> vous poser quelques questions concernant l'examen de Noël.", "Ik zou u graag enkele vragen stellen over het kerstexamen."],
+    ["<mark class='t-c'>Pourriez</mark>-vous expliquer encore une fois le futur simple, s'il vous plaît ?", "Zou u de futur simple nog eens kunnen uitleggen?"],
+    ["Si j'étais directeur, les cours <mark class='t-c'>commenceraient</mark> à neuf heures du matin.", "Als ik directeur was, zouden de lessen om negen uur beginnen."],
+    ["J'<mark class='t-c'>installerais</mark> des canapés confortables dans la cour de récréation.", "Ik zou comfortabele zetels installeren op de speelplaats."],
+    ["Ce <mark class='t-c'>serait</mark> vraiment l'école idéale !", "Het zou echt de ideale school zijn!"],
+    ["Plus tard, j'<mark class='t-c'>aimerais</mark> travailler comme journaliste à Paris.", "Later zou ik graag als journalist in Parijs werken."]
+  ],
+  mistakes: [
+    ["« je voudrai » i.p.v. « je voudrais »", "Zonder -s is het futur simple (zal willen). Conditionnel = <b>-ais</b>."],
+    ["« nous aimerons » i.p.v. « nous aimerions »", "Conditionnel: <b>-ions</b>, <b>-iez</b>. (aimerons = futur.)"],
+    ["« je pouvrais », « je vouloirais »", "Onregelmatige stam: <b>pourr-, voudr-, ser-, aur-, fer-, ir-</b>…"],
+    ["tu en vous mengen in één mail", "Kies <b>vous / votre / vos</b> doorheen de hele formele mail."],
+    ["Aanspreking/slot vergeten", "Begin met <b>Bonjour Madame …,</b> en eindig met <b>Cordialement,</b> + naam."],
+    ["Smileys en « A+ » in een formele mail", "Weglaten!"]
+  ],
+  flash: [
+    ["Uitgangen conditionnel", "-ais, -ais, -ait, -ions, -iez, -aient"], ["Stam conditionnel?", "dezelfde als de futur simple"],
+    ["vouloir → je …", "je voudrais"], ["pouvoir → vous …", "vous pourriez"], ["aimer → nous …", "nous aimerions"], ["être → ce …", "ce serait"],
+    ["avoir → j' …", "j'aurais"], ["faire → je …", "je ferais"], ["aller → on …", "on irait"], ["devoir → vous …", "vous devriez"], ["savoir → tu …", "tu saurais"],
+    ["Zou u mij kunnen helpen?", "Pourriez-vous m'aider ?"], ["Ik zou graag een brochure ontvangen.", "J'aimerais recevoir une brochure."],
+    ["In jouw plaats zou ik mijn huiswerk maken.", "À ta place, je ferais mes devoirs."], ["Beleefde aanspreking mail", "Bonjour Madame …, / Chère Madame …,"],
+    ["Beleefd slot mail", "Cordialement, / Meilleures salutations, + naam"], ["4 gebruiken van de conditionnel", "beleefd vragen · wens/droom/voorstel · raad · wat je zou veranderen"],
+    ["Slt / A+ betekent…", "salut / à plus (tard) — niet formeel!"]
+  ],
+  ex: [
+    { g: "Drill (oef. 6.1)" },
+    ...[["(vouloir) Je ___ un café, s'il vous plaît.","voudrais"],["(aimer) Nous ___ visiter Paris.","aimerions"],["(préférer) Ton père ___ aller au musée ?","préférerait"],
+      ["(désirer) Maman, nous ___ rentrer plus tôt.","désirerions"],["(changer) Les élèves ___ le règlement.","changeraient"],["(devoir) Vous ___ relire votre texte.","devriez"],
+      ["(pouvoir) ___-vous répéter la question ?","pourriez"],["(avoir) Tu ___ cinq minutes pour moi ?","aurais"],["(être) Il ___ nécessaire d'étudier plus.","serait"],
+      ["(faire) À ta place, je ___ mes devoirs.","ferais"],["(aller) On ___ bien à la mer ce weekend !","irait"],["(savoir) ___-tu me prêter ton stylo ?","saurais"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a] })),
+    { g: "Boek p. 23" },
+    ...[["(vouloir) Nous ___ réserver 18 tickets, s'il vous plaît.","voudrions"],["(pouvoir) ___-tu répondre au courriel de Pairi Daiza ? Merci !","pourrais"],
+      ["(aimer) Fleur et Marco ___ prendre une photo avec la mascotte.","aimeraient"],["(être) Ce ___ possible ?","serait"],["(avoir) Vous ___ besoin d'un plan du parc pour chaque élève ?","auriez"],
+      ["(vouloir) Tu ___ avoir quel animal domestique ?","voudrais"],["(souhaiter) Nous ___ visiter le zoo.","souhaiterions"],["(aimer) Avec qui ___-vous aller au restaurant ?","aimeriez"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a] })),
+    { g: "Futur simple of conditionnel?" },
+    { t: "mc", q: "Beleefd: « ___ -vous fermer la porte, s'il vous plaît ? »", o: ["Pourrez", "Pourriez", "Pouvez de", "Pourrons"], a: 1 },
+    { t: "mc", q: "« Je voudrai » is …", o: ["conditionnel présent", "futur simple", "présent", "passé récent"], a: 1, x: "Zonder -s = futur simple (ik zal willen). « Je voudrais » = conditionnel." },
+    { t: "mc", q: "Welke vorm hoort in een beleefde vraag aan de directeur?", o: ["Tu peux m'aider ?", "Vous pouvez m'aider ?", "Pourriez-vous m'aider, s'il vous plaît ?", "Tu pourras m'aider ?"], a: 2 },
+    { t: "mc", q: "Welke slotformule past in een formele mail?", o: ["A+ ! :-)", "Bisous", "Cordialement,", "Slt"], a: 2 },
+    { t: "mc", q: "Welke aanspreking past?", o: ["Coucou madame Norré,", "Slt Madame,", "Bonjour Madame Norré,", "Hé Madame,"], a: 2 },
+    { g: "Beleefd maken (boek p. 23, oef. 5) — voorbeeldantwoorden" },
+    { t: "open", q: "Maak beleefd: « Je veux une glace ! »", model: ["Je voudrais une glace, s'il vous plaît.", "J'aimerais une glace, s'il te plaît."] },
+    { t: "open", q: "Maak beleefd: « Donne-moi ton numéro de téléphone ! »", model: ["Pourrais-tu me donner ton numéro de téléphone, s'il te plaît ?"] },
+    { t: "open", q: "Maak beleefd: « Soyez silencieux. »", model: ["Pourriez-vous être silencieux, s'il vous plaît ?"] },
+    { g: "Mail herschrijven (oef. 6.2)" },
+    { t: "open", q: `Herschrijf beleefd:<div class="mailbox">Coucou madame Norré,<br>Je veux te poser quelques questions sur l'examen de Noël :<br>1. Tu peux expliquer encore une fois le futur simple ?<br>2. Nous avons le droit d'utiliser un dictionnaire pendant l'examen ?<br>3. Tu vas être à temps demain ?<br>A+ ! :-)<br>Lucas</div>`, model: [
+      "Bonjour Madame Norré,\nJe voudrais vous poser quelques questions concernant l'examen de Noël :\n1. Vous pourriez expliquer encore une fois le futur simple, s'il vous plaît ?\n2. Nous aurions le droit d'utiliser un dictionnaire pendant l'examen ?\n3. Vous seriez à temps demain ?\nCordialement,\nLucas",
+      "Chère Madame Norré,\nJe voudrais vous poser quelques questions concernant l'examen de Noël :\n1. Pourriez-vous expliquer encore une fois le futur simple, s'il vous plaît ?\n2. Aurions-nous le droit d'utiliser un dictionnaire pendant l'examen ?\n3. Seriez-vous à temps demain ?\nCordialement,\nLucas"
+    ], check: { mail: true } },
+    { t: "open", q: `Herschrijf beleefd (boek p. 24):<div class="mailbox">Slt Lisa<br>Merci de ton courriel. ;-) Nous voulons réserver pour 18 élèves et 2 profs, chouette !<br>Nous sommes très contents de la réduction ! :-D<br>Nos élèves souhaitent participer à la formule 2.<br>En annexe, tu trouves la liste demandée.<br>Tu peux me confirmer la réservation ?<br>À +<br>Jérôme</div>`, model: [
+      "Chère Madame Myrène,\nJe vous remercie de votre courriel. Nous voudrions réserver pour 18 élèves et 2 profs.\nNous sommes très contents de la réduction.\nNos élèves souhaiteraient participer à la formule 2.\nEn annexe, vous trouvez la liste demandée.\nPourriez-vous me confirmer la réservation ?\nCordialement,\nJérôme Dupont"
+    ], check: { mail: true } },
+    { g: "Schrijfopdracht (oef. 6.3)" },
+    { t: "open", q: "Si tu étais directeur / directrice de SNOR, qu'est-ce que tu changerais à l'école ? <b>Minstens 5 zinnen</b> in de conditionnel; varieer (changer, organiser, supprimer, ajouter, permettre, installer…).", model: [
+      "Si j'étais directeur de SNOR, je changerais plusieurs choses pour les élèves. D'abord, les cours commenceraient à neuf heures du matin au lieu de huit heures vingt. Ensuite, j'installerais des canapés confortables dans la cour de récréation et dans la salle d'étude. À la cantine, on servirait des frites et des pâtes trois fois par semaine ! Enfin, il n'y aurait pas de devoirs pendant le weekend.",
+      "Si j'étais la directrice de notre école, je voudrais rendre la vie scolaire encore plus agréable. Premièrement, j'organiserais plus d'excursions culturelles et sportives avec toutes les classes. Deuxièmement, je permettrais aux élèves d'écouter de la musique avec des écouteurs pendant l'étude. Troisièmement, j'ajouterais une salle de détente avec des jeux de société près de la bibliothèque. Tous les élèves adoreraient venir à l'école !",
+      "À la place du directeur de SNOR, je proposerais de nouvelles idées modernes. D'abord, chaque élève recevrait un ordinateur portable gratuit pour travailler en classe. Ensuite, je supprimerais les examens le lundi matin et je les remplacerais par des projets créatifs. Dans la cour, je ferais construire un nouveau terrain de basket et un grand abri à vélos couvert. Ce serait vraiment l'école idéale !"
+    ], check: { min: 5, cond: 5 } }
+  ],
+  recap: `<ul>
+   <li><span class="tag t-c">COND.</span> <b>stam futur + ais, ais, ait, ions, iez, aient</b> (zou/zouden).</li>
+   <li>voudrais · pourriez · aimerions · serait · aurais · ferais · irait · devriez · saurais.</li>
+   <li>Gebruik: beleefd vragen · wens/droom · raad (à ta place…) · wat je zou veranderen.</li>
+   <li>Mail: <b>Bonjour/Chère Madame …,</b> → vous/votre → conditionnel + s'il vous plaît → <b>Cordialement,</b> + naam. Geen smileys, geen « A+ ».</li>
+  </ul>`
+});
+
+/* ============ HOOFDSTUK 7 ============ */
+CH.push({
+  id: "synthese",
+  nr: 7,
+  title: "Les temps basés sur l'infinitif — synthèse",
+  nl: "De 4 tijden door elkaar + lezen & schrijven",
+  color: "slate",
+  goals: [
+    "De <b>4 tijden</b> (passé récent, futur proche, futur simple, conditionnel) <b>herkennen</b> in een zin.",
+    "Weten <b>welke tijd</b> je gebruikt in welke situatie.",
+    "Ze <b>gemengd</b> gebruiken in een schrijfopdracht (bv. « Bienvenue à SNOR »).",
+    "Een tekst (mail) begrijpen en vragen beantwoorden (LPD 1 & 2).",
+    "De gouden regels toepassen: hoofdletter, leesteken, vervoegd werkwoord, lange zinnen, herlezen."
+  ],
+  summary: `
+  <h4>De 4 tijden op basis van de infinitief (boek p. 28)</h4>
+  <div class="tbl-wrap"><table class="compare"><thead><tr><th>Tijd</th><th>Vorming</th><th>Betekenis (NL)</th><th>Voorbeeld</th><th>Signaalwoorden</th></tr></thead><tbody>
+   <tr class="r-pr"><td><b>passé récent</b></td><td>venir + de + infinitif</td><td>net / zopas</td><td>Je <b>viens de répondre</b> à la question.</td><td>à l'instant, il y a deux minutes, tout juste</td></tr>
+   <tr class="r-fp"><td><b>futur proche</b></td><td>aller + infinitif</td><td>gaan (straks)</td><td>Les profs <b>vont arriver</b> tout de suite.</td><td>ce soir, dans cinq minutes, bientôt, cet après-midi, maintenant (nu meteen)</td></tr>
+   <tr class="r-fs"><td><b>futur simple</b></td><td>infinitif + -ai, -as, -a, -ons, -ez, -ont</td><td>zal / zullen</td><td>Nous <b>attendrons</b> à l'entrée du parc.</td><td>demain, l'année prochaine, en juillet prochain, plus tard, promesse</td></tr>
+   <tr class="r-c"><td><b>conditionnel</b></td><td>infinitif + -ais, -ais, -ait, -ions, -iez, -aient</td><td>zou / zouden</td><td>J'<b>aimerais</b> recevoir une brochure.</td><td>s'il vous plaît, poli, souhait, rêve, à ta place, si j'étais…</td></tr>
+  </tbody></table></div>
+  <p class="small">De signaalwoorden zijn afgeleid uit de zinnen van de oefenbundel (oef. 7.1) en het boek.</p>
+  <h4>Hoe kies je de juiste tijd? (stappenplan)</h4>
+  <ol>
+   <li>Beleefde vraag, wens, droom of raad (zou)? → <b>conditionnel</b></li>
+   <li>Net / zopas gebeurd? → <b>passé récent</b></li>
+   <li>Straks / binnenkort? → <b>futur proche</b></li>
+   <li>Later, belofte of voornemen (zal)? → <b>futur simple</b></li>
+   <li>Nu? → <b>présent</b></li>
+  </ol>
+  <h4>Gouden regels (règles d'or)</h4>
+  <ol>
+   <li>Een zin begint <b>altijd met een hoofdletter</b> en eindigt met een <b>leesteken</b> (. ? !).</li>
+   <li>Na een onderwerp moet je het werkwoord <b>vervoegen</b> (« Je mange… », niet « Je manger… »).</li>
+   <li><b>Variatie en lengte</b>: vermijd te korte zinnen. Voeg details toe (où ? quand ? avec qui ? pourquoi ?).</li>
+   <li><b>Herlees</b> je werk aandachtig (overeenkomsten, uitgangen, voorzetsels) voor je afgeeft!</li>
+  </ol>
+  <div class="callout"><b>Gouden tip van Mme Norré:</b> bekijk elke toets opnieuw en hermaak de oefeningen.</div>
+  <div class="callout warn"><b>Luister- en leesopdrachten:</b> het document « Types de textes / mon classeur de français » (Smartschool) zat <u>niet</u> bij de aangeleverde bestanden. Bekijk het apart.</div>
+  `,
+  terms: [
+    ["passé récent", "venir + de + inf. — net gebeurd"], ["futur proche", "aller + inf. — straks"], ["futur simple", "inf. + -ai… — zal"],
+    ["conditionnel présent", "inf. + -ais… — zou"], ["LPD", "leerplandoel (LPD 1 & 2 = lezen, LPD 5 = schrijven)"],
+    ["la réception écrite", "leesvaardigheid"], ["la production écrite", "schrijfvaardigheid"]
+  ],
+  schemas: `<p>Klik op de tijdlijn om elke tijd te bekijken.</p><div data-widget="timeline"></div>
+   <h4>Herken de tijd — snelle drill</h4><p>Lees de vorm en kies de tijd. Je kan blijven oefenen.</p><div data-widget="tensedrill"></div>`,
+  examples: [
+    ["Je <mark class='t-pr'>viens de commencer</mark> dans ma nouvelle école.", "passé récent — net begonnen"],
+    ["Demain, notre classe <mark class='t-fp'>va partir</mark> en excursion à Bruxelles en train.", "futur proche — straks/morgen gepland"],
+    ["L'année prochaine, je <mark class='t-fs'>choisirai</mark> l'option langues modernes.", "futur simple — verder in de toekomst"],
+    ["Tu <mark class='t-c'>voudrais</mark> venir chez moi dimanche ? On <mark class='t-c'>pourrait</mark> jouer aux jeux vidéo !", "conditionnel — voorstel/uitnodiging"]
+  ],
+  mistakes: [
+    ["De tijd kiezen op gevoel", "Gebruik het stappenplan: beleefd/wens? → cond. · net gebeurd? → P.R. · straks? → F.P. · later/belofte? → F.S."],
+    ["vient de ↔ va verwarren bij « il y a deux minutes »", "« il y a deux minutes » = 2 minuten geleden → <b>passé récent</b> (Le bus vient de partir)."],
+    ["Alleen F.P. gebruiken in een schrijftaak", "De opdracht vraagt <b>minstens 1 van elke tijd</b>. Check je tekst!"],
+    ["Hoofdletter / punt vergeten", "Elke zin: Hoofdletter … punt."]
+  ],
+  flash: [
+    ["« Le bus vient de partir. »", "passé récent"], ["« Nous allons commencer la dictée. »", "futur proche"], ["« Nous irons en Italie. »", "futur simple"],
+    ["« Vous pourriez ouvrir la fenêtre ? »", "conditionnel présent"], ["« J'aimerais travailler comme journaliste. »", "conditionnel présent (wens)"],
+    ["« Je ferai plus d'efforts. »", "futur simple (belofte)"], ["« Ma sœur va regarder un match ce soir. »", "futur proche"], ["« Il vient de se réveiller. »", "passé récent"],
+    ["4 gouden regels", "hoofdletter + leesteken · werkwoord vervoegen · lange gevarieerde zinnen · herlezen"]
+  ],
+  ex: [
+    { g: "Kies en vervoeg de juiste tijd (oef. 7.1)" },
+    ...[["(net gedaan) Regarde mes mains pleines de craie : je (effacer) ___ le tableau.","viens d'effacer","passé récent"],
+      ["(beleefde vraag) Excusez-moi Madame, vous (pouvoir) ___ ouvrir la fenêtre, s'il vous plaît ?","pourriez","conditionnel présent"],
+      ["(plan zomervakantie) En juillet prochain, mes parents et moi, nous (aller) ___ en Italie.","irons","futur simple"],
+      ["(binnen 2 minuten) Prenez votre stylo bleu : nous (commencer) ___ la dictée maintenant !","allons commencer","futur proche"],
+      ["(wens/droom) Plus tard, j' (aimer) ___ travailler comme journaliste à Paris.","aimerais","conditionnel présent"],
+      ["(heel recent) Tu es en retard ! Le bus (partir) ___ il y a deux minutes !","vient de partir","passé récent"],
+      ["(belofte) L'année prochaine, je te promets que je (faire) ___ plus d'efforts en français.","ferai","futur simple"],
+      ["(beleefd voorstel aan een vriend) Il fait beau : on (pouvoir) ___ manger nos tartines dans la cour ?","pourrait","conditionnel présent"],
+      ["(plan voor vanavond) Ce soir, ma sœur (regarder) ___ un match de basket à la télé.","va regarder","futur proche"],
+      ["(net gebeurd, wederkerend) Il est 07h15 : Thomas (se réveiller) ___ !","vient de se réveiller","passé récent"]]
+      .map(([q, a, tn]) => ({ t: "fill", q, a: [a], x: "Tijd: " + tn + "." })),
+    { g: "Boek p. 29 (oef. 14 & 15)" },
+    ...[["(dire – F.P.) Le prof ___ aux élèves qu'il y a quelques nouveaux élèves.","va dire"],["(déménager – P.R.) Ils ___ à Liège.","viennent de déménager"],
+      ["(aimer – C.P.) Nous ___ les rencontrer aujourd'hui.","aimerions"],["(cuire – F.S.) La semaine prochaine, je ___ quelques biscuits pour ma classe.","cuirai"],
+      ["(pouvoir – C.P.) ___-vous commander les tickets ?","pourriez"],["(voir – F.S.) Ils ___ bientôt qu'ils ont fait une erreur.","verront"],
+      ["(boire – P.R.) Vous ___ un chocolat chaud ?","venez de boire"],["(chercher – F.P.) Il ___ ses clés.","va chercher"],
+      ["(verzenden – P.R.) L'organisation ___ les tickets au prof.","vient d'envoyer"],["(willen – C.P.) Tu ___ aller à Pairi Daiza avec tes copines ?","voudrais"],
+      ["(nemen – F.S.) On ___ le bus pour aller au concert.","prendra"],["(vertrekken – F.P.) Aujourd'hui, nous ___ à 7h35.","allons partir"],
+      ["(sluiten – F.S.) Les portes du zoo ___ à 18h.","fermeront"],["(houden van – C.P.) Nous ___ dire autre chose.","aimerions"],
+      ["(schrijven – P.R.) Je ___ une carte postale.","viens d'écrire"],["(lopen – F.S.) Demain, ils ___ au moins cinq kilomètres.","courront"]]
+      .map(([q, a]) => ({ t: "fill", q, a: [a] })),
+    { g: "Leesbegrip: Une nouvelle école pour Manon (oef. 7.2)" },
+    { t: "read", text: `<div class="mailbox"><b>De :</b> manon.dupont@… | <b>À :</b> thomas.l@… | <b>Objet :</b> Ma nouvelle école à Duffel !<br><br>Salut Thomas,<br><br>Comment ça va ? Moi, je suis super contente parce que je viens de commencer dans ma nouvelle école : le Sint-Norbertusinstituut à Duffel ! C'est un très grand établissement avec beaucoup d'élèves.<br><br>Le matin, je ne viens plus en voiture avec maman : maintenant, je viens à vélo avec ma voisine Chloé. Nous mettons seulement dix minutes et nous garons nos vélos dans le grand abri à vélos derrière le bâtiment principal. Ensuite, je monte au deuxième étage pour mettre mon manteau et mes livres lourds dans mon casier.<br><br>Hier, pendant la pause de midi, j'ai mangé mes tartines à la cantine. J'ai aussi rencontré l'éducateur qui surveille la cour de récréation : il est très sympa ! Malheureusement, mon ordinateur portable avait un problème de connexion Wifi, alors je suis allée voir le responsable informatique qui a tout réparé en cinq minutes.<br><br>Demain, notre classe va partir en excursion à Bruxelles en train. L'année prochaine, en quatrième année, je choisirai l'option langues modernes parce que j'adore le français et l'anglais. Et toi, qu'est-ce que tu vas faire ce weekend ? Tu voudrais venir chez moi dimanche après-midi ? On pourrait jouer aux jeux vidéo !<br><br>À bientôt,<br>Manon</div>` },
+    { t: "mc", q: "Quel est le sujet principal de ce courriel ?", o: ["Manon parle de ses vacances en Belgique.", "Manon parle de sa nouvelle école, de ses trajets et de ses projets.", "Manon invite Thomas à une fête d'anniversaire.", "Manon se plaint de son ordinateur."], a: 1 },
+    { t: "mc", q: "Comment est-ce que Manon va à sa nouvelle école maintenant ?", o: ["en voiture avec maman", "à vélo avec sa voisine Chloé", "en bus avec Thomas", "à pied seule"], a: 1, x: "« maintenant, je viens à vélo avec ma voisine Chloé »" },
+    { t: "fill", q: "Où se trouve le casier de Manon ? Son casier se trouve au ___.", a: ["deuxième étage"] },
+    { t: "mc", q: "Quel problème Manon a-t-elle eu hier et qui l'a aidée ?", o: ["Elle s'est blessée → l'infirmière", "Son ordinateur avait un problème de Wifi → le responsable informatique", "Elle était en retard → l'éducateur", "Son casier était bloqué → l'homme à tout faire"], a: 1 },
+    { t: "mc", q: "Vrai ou faux ? « Manon va à Bruxelles en bus demain. »", o: ["Vrai", "Faux"], a: 1, x: "Faux : « Demain, notre classe va partir en excursion à Bruxelles en train. »" },
+    { t: "mc", q: "Vrai ou faux ? « Manon veut faire des études scientifiques l'année prochaine. »", o: ["Vrai", "Faux"], a: 1, x: "Faux : « …je choisirai l'option langues modernes parce que j'adore le français et l'anglais. »" },
+    { t: "mc", q: "Welk werkwoord uit de tekst staat in de passé récent?", o: ["viens de commencer", "va partir", "choisirai", "voudrais"], a: 0 },
+    { t: "mc", q: "Welk werkwoord staat in de futur proche?", o: ["pourrait", "va partir", "choisirai", "viens de commencer"], a: 1 },
+    { t: "mc", q: "Welk werkwoord staat in de futur simple?", o: ["vas faire", "voudrais", "choisirai", "mettons"], a: 2 },
+    { t: "mc", q: "Welk werkwoord staat in de conditionnel présent?", o: ["pourrait", "va partir", "choisirai", "viens"], a: 0 },
+    { g: "Grote schrijftaak (oef. 7.3, LPD 5)" },
+    { t: "open", q: `<b>Bienvenue à SNOR, Lucas !</b> Een nieuwe Franstalige leerling komt in je klas. Schrijf een welkomstgids (<b>8 à 10 zinnen</b>) met verplicht:<ul><li>3 plaatsen op school</li><li>2 personen van de school + hun rol</li><li>2 vervoermiddelen met het juiste voorzetsel (en / à)</li><li>minstens 1 passé récent, 1 futur proche, 1 futur simple en 1 conditionnel</li></ul>`, model: [
+      "Bienvenue à SNOR, Lucas !\nJe suis très content de te faire visiter notre école aujourd'hui. Le matin, tu peux venir à vélo et garer ton vélo dans le grand stationnement vélo, ou tu peux venir en bus parce qu'il y a un arrêt devant l'entrée. Ici, au rez-de-chaussée, il y a le secrétariat où tu dois aller si tu es en retard. À midi, nous mangeons nos tartines dans la cantine et après, nous discutons dans la cour de récréation. Dans la cour, tu verras l'éducateur qui surveille les élèves pendant la pause. Si un casier ou une porte est cassé, l'homme à tout faire répare tout rapidement. Je viens de terminer mon cours d'anglais, et maintenant nous allons aller ensemble en classe de français. Demain, tu rencontreras tous nos professeurs et je suis sûr que tu te feras vite des amis ! Si tu as besoin d'aide, tu pourrais toujours me demander.",
+      "Bienvenue à SNOR, Lucas !\nSalut Lucas ! Je viens d'arriver au deuxième étage où se trouve notre classe de français, et je vais te présenter notre belle école à Duffel. Pour venir à l'école le matin, la majorité des élèves viennent à vélo, mais moi je viens en train jusqu'à la gare de Duffel. Quand tu entres dans l'école, tu passes devant le bureau du directeur, qui dirige l'école et organise les réunions. Si tu te blesses pendant le cours de gym, tu peux aller à l'infirmerie où on te soignera. À 12h15, tout le monde va à la cantine pour déjeuner, et pendant la récréation nous jouons au foot sur le terrain de sport. Cet après-midi, nous allons suivre un cours de sciences ensemble. La semaine prochaine, notre classe partira en excursion à Bruxelles ! Tu voudrais manger avec mes amis et moi à midi ?",
+      "Bienvenue à SNOR, Lucas !\nBonjour et bienvenue dans la classe 3DA ! Notre titulaire vient de me demander de t'écrire ce petit guide pour t'aider pendant ton premier jour. Beaucoup d'élèves viennent à l'école à pied ou en voiture avec leurs parents. Au centre de l'école, il y a une grande cour de récréation et une bibliothèque très calme où on peut lire des bandes dessinées. Si tu as un problème avec ton ordinateur portable, le responsable TIC t'aidera immédiatement. Et si tu as un problème personnel ou une mauvaise note, tu peux parler avec la femme de confiance. À 10h15, la cloche va sonner et nous allons sortir pour la pause ! Plus tard, en décembre, nous passerons nos examens de Noël, mais ne t'inquiète pas : tout ira bien. Est-ce que je pourrais te montrer ton casier maintenant ?"
+    ], check: { min: 8, pr: 1, fp: 1, fs: 1, cond: 1, transport: true, places: 3, people: 2 } }
+  ],
+  recap: `<div class="tbl-wrap"><table class="compare"><tbody>
+   <tr class="r-pr"><td>net gebeurd</td><td><b>venir de + inf.</b></td><td>Le bus vient de partir.</td></tr>
+   <tr class="r-fp"><td>straks</td><td><b>aller + inf.</b></td><td>Nous allons commencer.</td></tr>
+   <tr class="r-fs"><td>later / belofte</td><td><b>inf. + ai, as, a, ons, ez, ont</b></td><td>Je ferai plus d'efforts.</td></tr>
+   <tr class="r-c"><td>beleefd / wens / raad</td><td><b>inf. + ais, ais, ait, ions, iez, aient</b></td><td>Vous pourriez m'aider ?</td></tr>
+  </tbody></table></div>
+  <p>Schrijftaak-checklist: ☐ 3 plaatsen ☐ 2 personen + rol ☐ 2 vervoermiddelen (en/à) ☐ P.R. ☐ F.P. ☐ F.S. ☐ COND. ☐ 8-10 lange zinnen ☐ hoofdletters & punten ☐ herlezen.</p>`
+});
+
+</script>
+<script>/* ===== graphics.js ===== */
+/* Illustraties (hero) en schema's per hoofdstuk – eenvoudige SVG's */
+window.GFX = (function () {
+  const W = "rgba(255,255,255,.95)", W2 = "rgba(255,255,255,.55)", W3 = "rgba(255,255,255,.25)";
+
+  /* ---------- grote illustraties bovenaan elk hoofdstuk ---------- */
+  const hero = {
+    home: `<svg viewBox="0 0 240 170"><circle cx="190" cy="40" r="22" fill="${W2}"/>
+      <path d="M120 18 L140 150 H100 Z" fill="none" stroke="${W}" stroke-width="5" stroke-linejoin="round"/><path d="M108 70 H132 M103 105 H137" stroke="${W}" stroke-width="5"/>
+      <path d="M96 150 q24 -34 48 0" fill="${W3}" stroke="${W}" stroke-width="4"/><circle cx="120" cy="14" r="4" fill="${W}"/>
+      <rect x="20" y="118" width="54" height="34" rx="6" fill="${W3}" stroke="${W}" stroke-width="3"/><path d="M28 128 h38 M28 137 h26" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M170 150 l18 -40 l18 40 z" fill="${W2}"/><path d="M188 98 v-10" stroke="${W}" stroke-width="3"/></svg>`,
+    ecole: `<svg viewBox="0 0 240 170"><rect x="40" y="62" width="160" height="92" rx="6" fill="${W3}" stroke="${W}" stroke-width="4"/>
+      <path d="M30 66 L120 22 L210 66" fill="none" stroke="${W}" stroke-width="5" stroke-linejoin="round"/><circle cx="120" cy="48" r="10" fill="${W2}" stroke="${W}" stroke-width="3"/>
+      ${[60, 100, 140, 170].map((x) => `<rect x="${x}" y="78" width="22" height="20" rx="3" fill="${W2}"/>`).join("")}
+      ${[60, 140, 170].map((x) => `<rect x="${x}" y="110" width="22" height="20" rx="3" fill="${W2}"/>`).join("")}
+      <rect x="102" y="112" width="36" height="42" rx="4" fill="${W}"/><path d="M20 156 h200" stroke="${W}" stroke-width="4" stroke-linecap="round"/></svg>`,
+    classe: `<svg viewBox="0 0 240 170"><rect x="30" y="20" width="130" height="80" rx="6" fill="${W3}" stroke="${W}" stroke-width="4"/>
+      <path d="M48 46 h60 M48 62 h90 M48 78 h44" stroke="${W}" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(-30 190 90)"><rect x="180" y="20" width="20" height="110" rx="4" fill="${W}"/><path d="M180 130 l10 22 l10 -22 z" fill="${W2}"/><rect x="180" y="20" width="20" height="14" fill="${W2}"/></g>
+      <rect x="40" y="116" width="70" height="44" rx="12" fill="${W2}" stroke="${W}" stroke-width="3"/><path d="M58 116 v-10 h34 v10" fill="none" stroke="${W}" stroke-width="3"/>
+      <rect x="122" y="130" width="70" height="12" rx="3" fill="${W}"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${130 + i * 10} 130 v5" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`).join("")}</svg>`,
+    transport: `<svg viewBox="0 0 240 170"><circle cx="60" cy="128" r="22" fill="none" stroke="${W}" stroke-width="5"/><circle cx="140" cy="128" r="22" fill="none" stroke="${W}" stroke-width="5"/>
+      <path d="M60 128 L90 90 L130 90 L140 128 M90 90 L105 128 L60 128 M125 78 h14" fill="none" stroke="${W}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="150" y="34" width="76" height="40" rx="10" fill="${W2}" stroke="${W}" stroke-width="3"/><rect x="160" y="42" width="22" height="14" rx="3" fill="${W}"/><rect x="190" y="42" width="26" height="14" rx="3" fill="${W}"/>
+      <circle cx="168" cy="78" r="7" fill="${W}"/><circle cx="208" cy="78" r="7" fill="${W}"/><text x="20" y="40" font-size="26" font-weight="800" fill="${W}">à</text><text x="196" y="24" font-size="22" font-weight="800" fill="${W}">en</text></svg>`,
+    proche: `<svg viewBox="0 0 240 170"><path d="M20 90 H220" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M210 80 l12 10 l-12 10" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="120" cy="90" r="16" fill="${W}"/><text x="120" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="rgba(0,0,0,.45)">NU</text>
+      <circle cx="66" cy="90" r="10" fill="${W2}" stroke="${W}" stroke-width="3"/><circle cx="174" cy="90" r="10" fill="${W2}" stroke="${W}" stroke-width="3"/>
+      <path d="M100 58 q-30 -26 -40 16" fill="none" stroke="${W}" stroke-width="3" stroke-dasharray="5 5"/><path d="M140 58 q30 -26 40 16" fill="none" stroke="${W}" stroke-width="3" stroke-dasharray="5 5"/>
+      <text x="66" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="${W}">venir de</text><text x="174" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="${W}">aller</text></svg>`,
+    futur: `<svg viewBox="0 0 240 170"><rect x="30" y="30" width="110" height="112" rx="12" fill="${W3}" stroke="${W}" stroke-width="4"/><rect x="30" y="30" width="110" height="28" rx="12" fill="${W}"/>
+      <text x="85" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="rgba(0,0,0,.45)">2027</text>
+      ${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${42 + c * 24}" y="${68 + r * 18}" width="14" height="10" rx="2" fill="${(r + c) % 5 === 0 ? W : W2}"/>`).join("")).join("")}
+      <path d="M170 140 q10 -60 50 -110" fill="none" stroke="${W2}" stroke-width="4" stroke-dasharray="6 6"/><path d="M210 24 l14 2 l-4 14" fill="none" stroke="${W}" stroke-width="4"/>
+      <path d="M176 60 l6 12 l13 2 l-10 9 l3 13 l-12 -7 l-12 7 l3 -13 l-10 -9 l13 -2 z" fill="${W}"/></svg>`,
+    cond: `<svg viewBox="0 0 240 170"><rect x="30" y="44" width="150" height="100" rx="10" fill="${W3}" stroke="${W}" stroke-width="4"/>
+      <path d="M30 50 L105 104 L180 50" fill="none" stroke="${W}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M190 40 c-12 -16 -36 -4 -24 14 l24 22 l24 -22 c12 -18 -12 -30 -24 -14 z" fill="${W}"/>
+      <text x="46" y="164" font-size="15" font-weight="800" fill="${W}">s'il vous plaît</text></svg>`,
+    synthese: `<svg viewBox="0 0 240 170">${[["#c4b5fd", "P.R."], ["#93c5fd", "F.P."], ["#86efac", "F.S."], ["#fdba74", "COND."]].map(([c, t], i) => `<rect x="${24 + (i % 2) * 100}" y="${22 + Math.floor(i / 2) * 68}" width="90" height="58" rx="12" fill="${c}" stroke="${W}" stroke-width="3"/><text x="${69 + (i % 2) * 100}" y="${57 + Math.floor(i / 2) * 68}" text-anchor="middle" font-size="16" font-weight="800" fill="rgba(0,0,0,.6)">${t}</text>`).join("")}</svg>`
+  };
+
+  /* ---------- schema's in de uitleg ---------- */
+  const box = (x, y, w, hh, fill, stroke, txt, sub, tc) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/><text x="${x + w / 2}" y="${y + (sub ? hh / 2 - 2 : hh / 2 + 5)}" text-anchor="middle" font-size="15" font-weight="800" fill="${tc || stroke}">${txt}</text>${sub ? `<text x="${x + w / 2}" y="${y + hh / 2 + 17}" text-anchor="middle" font-size="12" fill="${tc || stroke}">${sub}</text>` : ""}`;
+
+  const timeline = `<svg viewBox="0 0 760 210" class="diagram">
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+    <path d="M70 34 q-14 -26 22 -26 q14 -18 46 -2 q34 -6 34 20 q20 10 -2 26 h-92 q-24 -2 -8 -18" transform="translate(470 0)" fill="#ffedd5" stroke="#f97316" stroke-width="2"/>
+    <text x="580" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#c2410c">conditionnel</text><text x="580" y="52" text-anchor="middle" font-size="11.5" fill="#c2410c">zou · wens · beleefd</text>
+    <line x1="30" y1="120" x2="735" y2="120" stroke="#94a3b8" stroke-width="3" marker-end="url(#ar)"/>
+    <text x="30" y="108" font-size="12" fill="#94a3b8" font-weight="700">VERLEDEN</text><text x="735" y="108" text-anchor="end" font-size="12" fill="#94a3b8" font-weight="700">TOEKOMST</text>
+    <circle cx="380" cy="120" r="20" fill="#334155"/><text x="380" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">NU</text>
+    <text x="380" y="160" text-anchor="middle" font-size="12" fill="#64748b">présent</text>
+    <circle cx="260" cy="120" r="13" fill="#8b5cf6"/><text x="260" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed">passé récent</text><text x="260" y="176" text-anchor="middle" font-size="12" fill="#7c3aed">venir de + inf. · net</text>
+    <circle cx="500" cy="120" r="13" fill="#3b82f6"/><text x="500" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#2563eb">futur proche</text><text x="500" y="176" text-anchor="middle" font-size="12" fill="#2563eb">aller + inf. · straks</text>
+    <circle cx="660" cy="120" r="13" fill="#10b981"/><text x="660" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#059669">futur simple</text><text x="660" y="176" text-anchor="middle" font-size="12" fill="#059669">inf. + -ai · zal</text>
+  </svg>`;
+
+  const endings = (title, color, light, ends, stem) => `<svg viewBox="0 0 760 150" class="diagram">
+    <text x="20" y="26" font-size="14" font-weight="800" fill="${color}">${title}</text>
+    ${["je", "tu", "il", "nous", "vous", "ils"].map((p, i) => `<g transform="translate(${20 + i * 123} 40)"><rect width="113" height="96" rx="14" fill="${light}" stroke="${color}" stroke-width="2"/>
+      <text x="56" y="26" text-anchor="middle" font-size="13" fill="#64748b">${p}</text><text x="56" y="56" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">${stem}</text>
+      <text x="56" y="82" text-anchor="middle" font-size="20" font-weight="900" fill="${color}">-${ends[i]}</text></g>`).join("")}</svg>`;
+
+  const diagram = {
+    ecole: `<svg viewBox="0 0 760 250" class="diagram">
+      ${[["l'infirmerie", "soigner", "#fee2e2", "#ef4444", "l'infirmière"], ["la cour", "surveiller", "#dcfce7", "#16a34a", "l'éducateur"], ["la cantine", "manger", "#fef3c7", "#d97706", "les élèves"], ["le secrétariat", "billet de retard", "#e0e7ff", "#4f46e5", "la secrétaire"]].map(([p, v, l, c, who], i) => `<g transform="translate(${10 + i * 188} 10)"><rect width="176" height="110" rx="16" fill="${l}" stroke="${c}" stroke-width="2"/><text x="88" y="38" text-anchor="middle" font-size="16" font-weight="800" fill="${c}">${p}</text><text x="88" y="64" text-anchor="middle" font-size="13" fill="#475569">👤 ${who}</text><text x="88" y="88" text-anchor="middle" font-size="13" font-style="italic" fill="#475569">${v}</text></g>`).join("")}
+      ${[["l'homme à tout faire", "réparer", "#ffedd5", "#ea580c"], ["la femme de ménage", "nettoyer", "#cffafe", "#0891b2"], ["la femme de confiance", "aider, écouter", "#fce7f3", "#db2777"], ["le responsable TIC", "ordinateur, Wifi", "#ede9fe", "#7c3aed"]].map(([p, v, l, c], i) => `<g transform="translate(${10 + i * 188} 132)"><rect width="176" height="104" rx="16" fill="${l}" stroke="${c}" stroke-width="2"/><text x="88" y="44" text-anchor="middle" font-size="14.5" font-weight="800" fill="${c}">${p}</text><text x="88" y="72" text-anchor="middle" font-size="13" font-style="italic" fill="#475569">→ ${v}</text></g>`).join("")}
+    </svg>`,
+    classe: `<svg viewBox="0 0 760 230" class="diagram">
+      <rect x="250" y="20" width="260" height="70" rx="8" fill="#14532d"/><text x="380" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">le tableau</text>
+      <rect x="300" y="100" width="160" height="34" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/><text x="380" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">le bureau du prof</text>
+      <text x="380" y="152" text-anchor="middle" font-size="12" fill="#64748b">↑ devant le tableau</text>
+      <rect x="230" y="166" width="300" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="380" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">le banc : la trousse · le livre · le classeur</text>
+      <rect x="40" y="30" width="80" height="110" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/><text x="80" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">la fenêtre</text>
+      <rect x="640" y="30" width="80" height="130" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="680" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">la porte</text>
+      <rect x="580" y="170" width="54" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="607" y="200" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">poubelle</text>
+      <text x="607" y="166" text-anchor="middle" font-size="11" fill="#64748b">à côté de la porte</text>
+      <rect x="60" y="170" width="120" height="44" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/><text x="120" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">le sac à dos</text><text x="120" y="162" text-anchor="middle" font-size="11" fill="#64748b">par terre, sous la chaise</text>
+    </svg>`,
+    transport: `<svg viewBox="0 0 760 200" class="diagram">
+      <rect x="0" y="0" width="372" height="200" rx="18" fill="#dbeafe"/><rect x="388" y="0" width="372" height="200" rx="18" fill="#fef3c7"/>
+      <text x="24" y="40" font-size="30" font-weight="900" fill="#2563eb">EN</text><text x="80" y="38" font-size="14" fill="#1e40af">je zit ERIN (gesloten)</text>
+      <path d="M90 140 h170 l-22 -48 h-112 z" fill="#fff" stroke="#2563eb" stroke-width="3"/><rect x="70" y="130" width="210" height="30" rx="10" fill="#2563eb"/>
+      <circle cx="115" cy="165" r="14" fill="#1e293b"/><circle cx="235" cy="165" r="14" fill="#1e293b"/><circle cx="175" cy="112" r="10" fill="#f59e0b"/>
+      <text x="24" y="70" font-size="13" fill="#1e40af">voiture · bus · car · train · métro · tram · avion · bateau · taxi</text>
+      <text x="412" y="40" font-size="30" font-weight="900" fill="#d97706">À</text><text x="446" y="38" font-size="14" fill="#92400e">je zit EROP (open) of te voet</text>
+      <circle cx="520" cy="160" r="26" fill="none" stroke="#d97706" stroke-width="5"/><circle cx="625" cy="160" r="26" fill="none" stroke="#d97706" stroke-width="5"/>
+      <path d="M520 160 L560 118 L612 118 L625 160 M560 118 L578 160 L520 160" fill="none" stroke="#d97706" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="575" cy="80" r="11" fill="#2563eb"/><path d="M575 91 L580 116" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+      <text x="412" y="70" font-size="13" fill="#92400e">vélo · pied · moto · mobylette · trottinette · cheval · rollers</text>
+    </svg>`,
+    proche: timeline,
+    futur: endings("FUTUR SIMPLE = infinitief + uitgangen van avoir  (bv. parler)", "#059669", "#d1fae5", ["ai", "as", "a", "ons", "ez", "ont"], "parler"),
+    cond: endings("CONDITIONNEL = stam van de futur + -ais …  (bv. vouloir → voudr-)", "#ea580c", "#ffedd5", ["ais", "ais", "ait", "ions", "iez", "aient"], "voudr"),
+    synthese: timeline
+  };
+  return { hero, diagram };
+})();
+
+</script>
+<script>/* ===== app.js ===== */
+/* Frans 3DA – studiesite. Voortgang wordt lokaal (in de browser) bewaard. */
+(function () {
+  "use strict";
+  const KEY = "frans3da-simpel";
+  const $ = (s, r = document) => r.querySelector(s);
+  const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const ICON = { ecole: "🏫", classe: "✏️", transport: "🚲", proche: "⏱️", futur: "🚀", cond: "💌", synthese: "🧩" };
+
+  /* ---- opslag: welke vragen juist (1) of fout (0) ---- */
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { S = {}; }
+  S = Object.assign({ dark: false, res: {} }, S);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  /* ---- vragen klaarzetten ---- */
+  const CHS = window.CH, byId = {};
+  CHS.forEach((ch) => {
+    byId[ch.id] = ch;
+    ch.qs = []; ch.writing = [];
+    ch.ex.forEach((it, i) => {
+      it.id = ch.id + ":" + i; it.ch = ch.id;
+      if (it.t === "mc" || it.t === "fill") ch.qs.push(it);
+      if (it.t === "open" && it.check && it.check.min) ch.writing = [it]; // één grote schrijfopdracht per hoofdstuk
+    });
+  });
+  const progress = (ch) => Math.round((ch.qs.filter((q) => S.res[q.id] === 1).length / ch.qs.length) * 100);
+  const mistakes = () => CHS.flatMap((c) => c.qs.filter((q) => S.res[q.id] === 0));
+
+  /* ---- antwoord controleren ---- */
+  const norm = (s) => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/\s*'\s*/g, "'").replace(/\s+/g, " ").trim().replace(/[\s.!?]+$/, "");
+  const noAcc = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  /* ---- één vraag ---- */
+  function question(q, n, onDone) {
+    const el = h(`<div class="it th-${byId[q.ch].color}"><div class="q"><span class="n">${n}</span>${q.q.replace("___", "<b>…</b>")}</div></div>`);
+    function result(ok, right, tip) {
+      S.res[q.id] = ok ? 1 : 0; save(); renderNav();
+      el.classList.add(ok ? "ok" : "bad");
+      el.append(h(`<div class="fb ${ok ? "ok" : "bad"}">${ok ? pick(["✓ Juist! 🎉", "✓ Très bien ! ⭐", "✓ Parfait ! 💪", "✓ Super ! 🙌"]) : `✗ Juist is: <b class="r">${right}</b>${tip ? `<span class="x">${tip}</span>` : ""}${q.x ? `<span class="x">💡 ${q.x}</span>` : ""}`}</div>`));
+      onDone && onDone(ok);
+    }
+    if (q.t === "mc") {
+      const box = h(`<div class="opts"></div>`);
+      q.o.forEach((o, i) => {
+        const b = h(`<button class="opt">${o}</button>`);
+        b.onclick = () => {
+          box.querySelectorAll(".opt").forEach((x, j) => { x.disabled = true; if (j === q.a) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+          result(i === q.a, q.o[q.a]);
+        };
+        box.append(b);
+      });
+      el.append(box);
+    } else {
+      const row = h(`<div class="fill"><input type="text" placeholder="Jouw antwoord…" autocomplete="off" spellcheck="false"><button class="btn sm pri">Check</button></div>`);
+      const inp = row.querySelector("input");
+      const check = () => {
+        const v = norm(inp.value); if (!v) return inp.focus();
+        const A = q.a.map(norm);
+        const ok = A.includes(v);
+        const tip = !ok && A.map(noAcc).includes(noAcc(v)) ? "Bijna — let op de accenten!" : "";
+        inp.disabled = true; row.querySelector("button").remove();
+        result(ok, q.a[0], tip);
+      };
+      row.querySelector("button").onclick = check;
+      inp.onkeydown = (e) => e.key === "Enter" && check();
+      el.append(row);
+    }
+    return el;
+  }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  /* ---- ronde van 10 vragen ---- */
+  function round(pool) {
+    const wrap = h(`<div></div>`);
+    function start() {
+      wrap.innerHTML = "";
+      const qs = shuffle(pool).slice(0, 10);
+      let done = 0, ok = 0;
+      const score = h(`<div class="score"><span>0 / ${qs.length}</span><div class="bar"><i style="width:0"></i></div><span>⭐ 0</span></div>`);
+      const list = h(`<div class="exlist"></div>`);
+      const again = h(`<div class="empty" hidden></div>`);
+      qs.forEach((q, i) => list.append(question(q, i + 1, (good) => {
+        done++; if (good) ok++;
+        score.children[0].textContent = `${done} / ${qs.length}`;
+        score.querySelector("i").style.width = (done / qs.length) * 100 + "%";
+        score.children[2].textContent = `⭐ ${ok}`;
+        if (done === qs.length) {
+          again.hidden = false;
+          again.innerHTML = `<span class="big">${ok >= 9 ? "🏆" : ok >= 6 ? "👏" : "💪"}</span><b>${ok} / ${qs.length} juist</b><br>${ok >= 9 ? "Fantastique !" : ok >= 6 ? "Goed bezig!" : "Blijven oefenen, je kan het!"}<span class="yous-line">🍀 Youssef wenst je succes (behalve als je Nawfal bent 😜)</span><br><button class="btn pri">Nieuwe 10 vragen</button>`;
+          again.querySelector("button").onclick = () => { start(); wrap.scrollIntoView({ behavior: "smooth" }); };
+        }
+      })));
+      wrap.append(score, list, again);
+    }
+    start();
+    return wrap;
+  }
+
+  /* ---- flashcards ---- */
+  function cards(list) {
+    const wrap = h(`<div></div>`);
+    let deck = shuffle(list), i = 0, known = 0;
+    function draw() {
+      wrap.innerHTML = "";
+      if (i >= deck.length) {
+        const end = h(`<div class="empty"><span class="big">🎉</span>Klaar! Je kende er <b>${known}</b> van de ${list.length} meteen.<span class="yous-line">Youssef is trots op je 💜 … Nawfal, jij moet nog eens 😜</span><br><button class="btn pri">Opnieuw</button></div>`);
+        end.querySelector("button").onclick = () => { deck = shuffle(list); i = known = 0; draw(); };
+        return wrap.append(end);
+      }
+      const [f, b] = deck[i];
+      const fc = h(`<div class="fc"><div class="fc-in"><div class="fc-f"><small>Vraag</small>${esc(f)}<span class="hint">👆 Klik om om te draaien</span></div><div class="fc-b"><small>Antwoord</small>${esc(b)}</div></div></div>`);
+      const btns = h(`<div class="fc-btns" style="visibility:hidden"><button class="btn no">✗ Wist ik niet</button><button class="btn ok">✓ Wist ik</button></div>`);
+      fc.onclick = () => { fc.classList.toggle("flip"); btns.style.visibility = "visible"; };
+      btns.children[0].onclick = () => { deck.push(deck[i]); i++; draw(); }; // komt later terug
+      btns.children[1].onclick = () => { known++; i++; draw(); };
+      wrap.append(fc, btns, h(`<div class="fc-count">Kaart ${Math.min(i + 1, deck.length)} van ${deck.length} · ✓ ${known} gekend</div>`));
+    }
+    draw();
+    return wrap;
+  }
+
+  /* ---- navigatie ---- */
+  function renderNav() {
+    const m = mistakes().length;
+    const r = location.hash.replace(/^#\/?/, "").split("/").slice(0, 2).join("/") || "home";
+    $("#nav").innerHTML = `
+      <a href="#/" class="${r === "home" ? "on" : ""}"><span class="num plain">🏠</span><span class="t">Start</span></a>
+      <div class="nav-l">Hoofdstukken</div>
+      ${CHS.map((c) => `<a href="#/c/${c.id}" class="th-${c.color} ${r === "c/" + c.id ? "on" : ""}"><span class="num">${c.nr}</span><span class="t">${esc(c.title)}</span><span class="mini"><i style="width:${progress(c)}%"></i></span></a>`).join("")}
+      <div class="nav-l">Oefenen</div>
+      <a href="#/fouten" class="${r === "fouten" ? "on" : ""}"><span class="num plain">🔁</span><span class="t">Mijn fouten</span>${m ? `<span class="badge">${m}</span>` : ""}</a>`;
+  }
+
+  /* ---- pagina's ---- */
+  function show(el) { const v = $("#view"); v.innerHTML = ""; el.classList.add("view"); v.append(el); scrollTo(0, 0); }
+  const hero = (kicker, title, sub, svg, pct) => `<div class="hero"><div><div class="kicker">${kicker}</div><h1>${title}</h1><p>${sub}</p>${pct != null ? `<div class="pbar"><i style="width:${pct}%"></i></div><div class="plabel">${pct}% van de oefeningen juist</div>` : ""}</div>${svg}</div>`;
+
+  function home() {
+    const tot = Math.round(CHS.reduce((a, c) => a + progress(c), 0) / CHS.length);
+    show(h(`<div>
+      ${hero("Frans 3DA · Mme Norré", "Examen de Noël 🎄", "Lees de uitleg, leer de flashcards en oefen. Bonne chance !<br>🍀 <b>Youssef wenst jullie allemaal succes… behalve Nawfal</b> 😜", GFX.hero.home, tot)}
+      <div class="grid g2">${CHS.map((c) => `<a class="chcard th-${c.color}" href="#/c/${c.id}"><div class="h"><span class="num">${ICON[c.id]}</span><div><b>${c.nr}. ${esc(c.title)}</b><small>${esc(c.nl)}</small></div></div><div class="bar"><i style="width:${progress(c)}%"></i></div></a>`).join("")}</div>
+      <div class="callout" style="margin-top:22px"><b>Tip van Mme Norré:</b> bekijk je toetsen opnieuw en maak de oefeningen nog eens. Schrijf altijd <b>lange zinnen</b> (waar? wanneer? met wie? waarom?).</div>
+    </div>`));
+  }
+
+  function chapter(id, tab) {
+    const ch = byId[id]; if (!ch) return home();
+    tab = tab || "uitleg";
+    const el = h(`<div class="th-${ch.color}">
+      ${hero("Hoofdstuk " + ch.nr, esc(ch.title), esc(ch.nl), GFX.hero[ch.id], progress(ch))}
+      <nav class="tabs">
+        <a href="#/c/${id}/uitleg" class="${tab === "uitleg" ? "on" : ""}">📘 Uitleg</a>
+        <a href="#/c/${id}/kaarten" class="${tab === "kaarten" ? "on" : ""}">🃏 Flashcards</a>
+        <a href="#/c/${id}/oefenen" class="${tab === "oefenen" ? "on" : ""}">✍️ Oefenen</a>
+      </nav>
+      <div class="sec" id="body"></div>
+    </div>`);
+    const body = el.querySelector("#body");
+    if (tab === "uitleg") {
+      body.innerHTML = `
+        <div class="kort"><div class="lbl">⚡ In het kort</div>${ch.recap}</div>
+        ${GFX.diagram[ch.id] ? `<div class="dwrap">${GFX.diagram[ch.id]}</div>` : ""}
+        ${ch.summary}
+        <h4>Belangrijke woorden</h4><div class="terms">${ch.terms.map(([t, d]) => `<div class="term"><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+        <h4>Voorbeelden</h4><div class="exs">${ch.examples.map(([f, n]) => `<div class="exr"><div>${f}</div><div class="nl">${n}</div></div>`).join("")}</div>
+        <h4>Let op: veelgemaakte fouten</h4><div class="mist">${ch.mistakes.map(([a, b]) => `<div class="mi"><div>${a}</div><div>${b}</div></div>`).join("")}</div>`;
+    } else if (tab === "kaarten") {
+      body.append(cards(ch.flash));
+    } else {
+      body.append(round(ch.qs));
+      ch.writing.forEach((w) => body.append(h(`<div><h4>Schrijfopdracht</h4><div class="it"><div class="q">${w.q}</div><textarea placeholder="Schrijf hier je tekst in het Frans…"></textarea><details><summary class="btn sm">👀 Toon voorbeeld</summary><div class="model"><div>${esc(w.model[0])}</div></div></details></div></div>`)));
+    }
+    const i = CHS.indexOf(ch);
+    el.append(h(`<div class="pager">${i > 0 ? `<a class="btn" href="#/c/${CHS[i - 1].id}">← Vorige</a>` : "<span></span>"}${i < CHS.length - 1 ? `<a class="btn pri" href="#/c/${CHS[i + 1].id}">Volgende hoofdstuk →</a>` : "<span></span>"}</div>`));
+    show(el);
+  }
+
+  function fouten() {
+    const m = mistakes();
+    const el = h(`<div>${hero("Herhalen", "Mijn fouten 🔁", "Enkel de vragen die je fout had. Juist beantwoord = weg uit de lijst.", GFX.hero.synthese)}</div>`);
+    const box = h(`<div class="sec"></div>`);
+    if (!m.length) box.append(h(`<div class="empty"><span class="big">🎉</span>Geen fouten! Ga oefenen in een hoofdstuk.</div>`));
+    else box.append(round(m));
+    el.append(box); show(el);
+  }
+
+  /* ---- router & instellingen ---- */
+  function route() {
+    document.body.classList.remove("nav-open");
+    const p = location.hash.replace(/^#\/?/, "").split("/");
+    if (p[0] === "c") chapter(p[1], p[2]); else if (p[0] === "fouten") fouten(); else home();
+    renderNav();
+  }
+  function theme() { document.documentElement.dataset.theme = S.dark ? "dark" : "light"; $("#themeSw").classList.toggle("on", S.dark); }
+  $("#themeToggle").onclick = () => { S.dark = !S.dark; save(); theme(); };
+  $("#menuBtn").onclick = () => document.body.classList.toggle("nav-open");
+  $("#scrim").onclick = () => document.body.classList.remove("nav-open");
+  addEventListener("hashchange", route);
+  theme(); route();
+
+})();
+
+</script>
 </body>
 </html>
