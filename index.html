@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frans 3DA — Examen Noël</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  try{var s=JSON.parse(localStorage.getItem("frans3da-simpel")||"{}");document.documentElement.dataset.theme=s.dark?"dark":"light";}catch(e){}
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">FR</div><div>Frans 3DA<small>Examen Noël</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="yous">🍀 Youssef wenst jullie succes!<br><small>…behalve Nawfal 😜</small></div>
+    <div class="side-foot">
+      <button class="toggle" id="themeToggle">Donkere modus <span class="sw" id="themeSw"></span></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰ Menu</button></header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="graphics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
