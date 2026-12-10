@@ -1409,7 +1409,7 @@ window.GFX = (function () {
     function draw() {
       wrap.innerHTML = "";
       if (i >= deck.length) {
-        const end = h(`<div class="empty"><span class="big">🎉</span>Klaar! Je kende er <b>${known}</b> van de ${list.length} meteen.<span class="yous-line">Youssef is trots op je 💜 … Nawfal, jij moet nog eens 😜</span><br><button class="btn pri">Opnieuw</button></div>`);
+        const end = h(`<div class="empty"><span class="big">🎉</span>Klaar! Je kende er <b>${known}</b> van de ${list.length} meteen.<span class="yous-line">Youssef is trots op je 💜 … Nawfal, jij moet nog eens </span><br><button class="btn pri">Opnieuw</button></div>`);
         end.querySelector("button").onclick = () => { deck = shuffle(list); i = known = 0; draw(); };
         return wrap.append(end);
       }
@@ -1444,7 +1444,7 @@ window.GFX = (function () {
   function home() {
     const tot = Math.round(CHS.reduce((a, c) => a + progress(c), 0) / CHS.length);
     show(h(`<div>
-      ${hero("Frans 3DA · Mme Norré", "Examen de Noël 🎄", "Lees de uitleg, leer de flashcards en oefen. Bonne chance !<br>🍀 <b>Youssef wenst jullie allemaal succes… behalve Nawfal</b> 😜", GFX.hero.home, tot)}
+      ${hero("Frans 3DA · Mme Norré", "Examen de Noël 🎄", "Lees de uitleg, leer de flashcards en oefen. Bonne chance !<br>🍀 <b>Youssef wenst jullie allemaal succes… behalve Nawfal</b> ", GFX.hero.home, tot)}
       <div class="grid g2">${CHS.map((c) => `<a class="chcard th-${c.color}" href="#/c/${c.id}"><div class="h"><span class="num">${ICON[c.id]}</span><div><b>${c.nr}. ${esc(c.title)}</b><small>${esc(c.nl)}</small></div></div><div class="bar"><i style="width:${progress(c)}%"></i></div></a>`).join("")}</div>
       <div class="callout" style="margin-top:22px"><b>Tip van Mme Norré:</b> bekijk je toetsen opnieuw en maak de oefeningen nog eens. Schrijf altijd <b>lange zinnen</b> (waar? wanneer? met wie? waarom?).</div>
     </div>`));
